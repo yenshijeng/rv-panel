@@ -14,20 +14,41 @@ gar.hidden=true;tap.setAttribute('aria-label','打開改裝與維修');fr.title=
 function isUser(e){return e.classList.contains('is-user')||e.getAttribute('data-lt-role')==='user'}
 function msgs(){var a=[].slice.call(doc.querySelectorAll('.message-item,[data-lt="message"]')).filter(function(e){return!e.matches('.summary-message,.is-system-only')&&!e.closest('.summary-message')&&!(e.parentElement&&e.parentElement.closest('.message-item,[data-lt="message"]'))});
  if(a.some(vis))a=a.filter(vis);for(var i=a.length-1;i>=0;i--)if(a[i].querySelector('.rvc-op0'))return{op:true,a:a.slice(i+1)};return{op:false,a:a}}
-function busy(){if(doc.querySelector('[data-lt="send"].is-stop'))return true;return[].some.call(doc.querySelectorAll('uni-text span'),function(e){var t=e.textContent.trim();return t==='思考中'||/^正在回[覆复]/.test(t)})}
+function busy(){if(doc.querySelector('[data-lt="send"].is-stop,[data-lt="send"].cv2-state-stop'))return true;return[].some.call(doc.querySelectorAll('uni-text span'),function(e){var t=e.textContent.trim();return t==='思考中'||/^正在回[覆复]/.test(t)})}
+/* 平台會省略畫面外訊息的顯示，innerText 會是空的，所以用 textContent 自己組 */
+function plain(n){var t='';(function w(x){if(x.nodeType===3){t+=x.nodeValue;return}if(x.nodeType!==1||x.matches('pre,script,style,.rvc-s,.rvc-c,.thinking-panel,.message-actions,.action-buttons'))return;var b=/^(P|DIV|BR|LI|UNI-VIEW)$/.test(x.tagName);if(b)t+='\n';[].forEach.call(x.childNodes,w);if(b)t+='\n'})(n);return t}
+/* 平台會漏標「已完成」：這次開頁後送出的訊息超過 24 則，版面規則就會輪流失效並不停重畫。
+   照平台重新整理後的樣子補上標記；找不到清單就略過，由 tidy 遮住。 */
+var page=null,pageAt=0;
+function list(){if(page){if(!page.isUnmounted&&page.data&&Array.isArray(page.data.talkList))return page.data.talkList;page=null}
+ if(Date.now()-pageAt<3000)return[];pageAt=Date.now();try{(function w(v,d){if(page||!v||typeof v!=='object'||d>400)return;var c=v.component;if(c){if(c.data&&Array.isArray(c.data.talkList)&&!c.isDeactivated){page=c;return}w(c.subTree,d+1)}if(v.suspense)w(v.suspense.activeBranch,d+1);if(Array.isArray(v.children))v.children.forEach(function(x){w(x,d+1)})})({component:doc.querySelector('#app').__vue_app__._instance},0)}catch(e){}
+ return page?page.data.talkList:[]}
+function settle(){list().forEach(function(m){if(m&&m.type===1&&m.serverAccepted&&!m.chatFinish)m.chatFinish=true})}
+/* 版面規則還沒套上時，判定資料會露出來：在畫面畫出來之前換成標籤 */
+function tidy(e){var w=doc.createTreeWalker(e,4),n,s=null,z=null;while(n=w.nextNode()){if(!s&&n.nodeValue.indexOf(TK)>=0)s=n;if(s&&n.nodeValue.indexOf(TE)>=0){z=n;break}}if(!s||!z)return;
+ var g=doc.createRange();g.setStart(s,s.nodeValue.indexOf(TK));g.setEnd(z,z.nodeValue.indexOf(TE)+TE.length);var m=g.toString().match(/〔([^〔〕]*)〕\s*〔([^〔〕]*)〕/);g.deleteContents();if(!m)return;
+ var a=el('span','rvc-s',null,m[1]),b=el('span','rvc-c',null,m[2]);a.style.display='none';b.style.cssText='display:block;margin:0 0 6px;padding:2px 10px;border-radius:8px;background:#3a2c1c;color:#ffcf8f;font-size:13px';g.insertNode(b);g.insertNode(a);
+ for(var x=b.nextSibling,y;x&&(x.nodeName==='BR'||x.nodeType===3&&!x.nodeValue.trim());x=y){y=x.nextSibling;x.remove()}}
+function sweep(){if(gone||roleNow()!==ROLE)return;[].forEach.call(doc.querySelectorAll('.message-item.is-user,[data-lt="message"][data-lt-role="user"]'),function(e){if(e.textContent.indexOf(TK)>=0)tidy(e.querySelector('.message-bubble,.msg-content-wrap')||e)})}
+var eye=new MutationObserver(function(){try{sweep()}catch(e){}}),eyeOn=null;
+function watch(){var t=[].slice.call(doc.querySelectorAll('.talk-list')).filter(vis)[0];if(t&&t!==eyeOn){eye.disconnect();eyeOn=t;eye.observe(t,{childList:true,subtree:true,characterData:true});sweep()}}
 /* 狀態只從聊天讀：最後一則玩家訊息裡、檢查碼正確的那一份 */
-function state(){var m=msgs(),i,x,d,ai=null;for(i=m.a.length-1;i>=0;i--){if(!isUser(m.a[i])){if(!ai)ai=m.a[i];continue}x=m.a[i].querySelectorAll('.rvc-s');for(var j=x.length-1;j>=0;j--){d=dec(x[j].textContent);if(d){var c=m.a[i].querySelector('.rvc-c'),b=ai&&(ai.querySelector('.message-bubble,.msg-content-wrap')||ai);return{s:d,ai:b?{t:b.innerText||'',chip:c?c.textContent:null}:null}}}}
+function state(){var m=msgs(),i,x,d,ai=null;for(i=m.a.length-1;i>=0;i--){if(!isUser(m.a[i])){if(!ai)ai=m.a[i];continue}x=m.a[i].querySelectorAll('.rvc-s');for(var j=x.length-1;j>=0;j--){d=dec(x[j].textContent);if(d){var c=m.a[i].querySelector('.rvc-c'),b=ai&&(ai.querySelector('.message-bubble,.msg-content-wrap')||ai);return{s:d,ai:b?{t:plain(b),chip:c?c.textContent:null}:null}}}}
  return m.op||m.a.length?{s:start(),ai:null}:null}
 var s00;function start(){return s00||(s00=fresh())}
 var lastOut='',TK='[['+'RVC]]',TE='[['+'/RVC]]';
-function onSend(t){try{if(gone||roleNow()!==ROLE||typeof t!=='string'||t===lastOut)return t;
- var c=state();if(!c)return t;t=t.split('[[').join('「').split(']]').join('」').replace(/[〔〕]/g,'').replace(/【(結果|不算數|更正|寫法|現在|判定)】/g,'');
+/* 平台只給 50 毫秒：打字時先算好，送出時直接用 */
+var armed={t:'',at:0,out:''};
+function arm(t){t=String(t||'');if(!t.trim()||gone){armed.t='';return}var keepLast=lastOut;armed.t='';var o=judge(t);lastOut=keepLast;if(o!==t)armed={t:t,at:Date.now(),out:o}}
+function onSend(t){if(typeof t==='string'&&armed.t&&armed.t.trim()===t.trim()&&Date.now()-armed.at<1500&&roleNow()===ROLE){lastOut=armed.out;armed.t='';return lastOut}return judge(t)}
+function judge(t){try{if(gone||roleNow()!==ROLE||typeof t!=='string'||t===lastOut)return t;
+ sweep();var c=state();if(!c)return t;t=t.split('[[').join('「').split(']]').join('」').replace(/[〔〕]/g,'').replace(/【(結果|不算數|更正|寫法|現在|判定)】/g,'');
  var r=turn(c.s,t,c.ai);return lastOut=TK+'〔'+r.code+'〕〔'+r.chip+'〕\n'+r.brief+'\n'+TE+'\n\n'+t}catch(e){window.RVC&&(window.RVC.err=e.message);return t}}
-function fill(t){var ta=q1('textarea.uni-textarea-textarea');if(!ta||busy())return;if(ta.value.trim()&&!opts(state().s).some(function(o){return o[1]===ta.value})){pre.textContent='輸入框裡還有你打的字，先送出或清掉。';return}
+function fill(t){var ta=q1('textarea.uni-textarea-textarea');if(!ta||busy()||!window.RVC.ok)return;if(ta.value.trim()&&!opts(state().s).some(function(o){return o[1]===ta.value})){pre.textContent='輸入框裡還有你打的字，先送出或清掉。';return}
  var L=window.luna;if(L&&L.input&&L.input.set)L.input.set(t);else{Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(ta,t);ta.dispatchEvent(new Event('input',{bubbles:true}))}
- var go=function(){var b=q1('[data-lt="send"]');if(b)b.click()},left=function(){return ta.isConnected&&ta.value===t};setTimeout(function(){if(left())go()},180);setTimeout(function(){if(left()&&!busy())go()},1500);inn=null;gar.hidden=true}
+ var go=function(){var b=q1('[data-lt="send"]');if(b)b.click()},left=function(){return ta.isConnected&&ta.value===t};setTimeout(function(){if(left())go()},180);setTimeout(function(){if(left()&&!busy())go()},1500);arm(t);inn=null;gar.hidden=true}
 var IC={f:'油',w:'水',e:'食',p:'零件',hp:'體',car:'車'},lastK='';
-function paint(c){var s=c.s,b=busy(),night=s.ph==='wild'||s.ph==='camp',tun=['exit','trunk','radio','route'].indexOf(s.ph)>=0,V=inn==null?night||s.ph==='trunk'||s.ph==='radio':inn;
+function paint(c){var s=c.s,b=busy()||!window.RVC.ok,night=s.ph==='wild'||s.ph==='camp',tun=['exit','trunk','radio','route'].indexOf(s.ph)>=0,V=inn==null?night||s.ph==='trunk'||s.ph==='radio':inn;
  var d={rvc:1,t:tun&&!(V&&s.wp)&&s.ph!=='trunk'?'tunnel':tun?'road':s.ph==='wild'?'road':PK[s.pl],nite:night,V:V&&!(tun&&!s.wp),S:s.S,wp:s.wp,car:s.car,crew:s.crew.map(function(i){return CH[i].k}),meet:s.ph==='meet'?CH[s.who].k:''};
  if(d.t==='road'&&tun&&!s.wp)d.t='tunnel';
  var k=JSON.stringify([d,s,b,open,innerWidth]);if(k===lastK)return;lastK=k;if(ready)fr.contentWindow.postMessage(d,OR);
@@ -48,14 +69,19 @@ function place(){var ta=q1('textarea.uni-textarea-textarea');if(!ta)return false
  var ih=open?Math.round(Math.min(R*(530/1344),(B-T)*.36)):0;fr.style.height=ih+'px';fr.style.display=open?'block':'none';tap.style.height=ih+'px';tap.style.display=open?'':'none';
  [top,dock,gar].forEach(function(e){e.style.left=L+'px';e.style.width=R+'px'});top.style.top=T+'px';dock.style.bottom=innerHeight-B+'px';var th=top.offsetHeight;gar.style.top=T+th+'px';gar.style.maxHeight=Math.max(120,B-T-th-10)+'px';
  var k=[th,dock.offsetHeight].join();if(k!==padK){padK=k;pad.textContent='.talk-list{padding-top:'+(th+8)+'px!important;padding-bottom:'+(dock.offsetHeight+12)+'px!important}'}return true}
-var was=false,seenN=0;
+function missed(){var a=msgs().a.filter(isUser),z=a[a.length-1];return!!z&&!z.querySelector('.rvc-s')&&z.textContent.indexOf(TK)<0}
+var was=false,seenN=-1,follow=0;
+/* 剛送出時確保畫面跟到最底；玩家自己捲動就停手 */
+function scroller(){var a=q1('.message-list-area');if(!a)return doc.scrollingElement;var l=[a].concat([].slice.call(a.querySelectorAll('.uni-scroll-view')));return l.filter(function(e){return/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+5})[0]||a}
+function keep(b){var n=msgs().a.filter(isUser).length;if(seenN>=0&&n>seenN)follow=Date.now();seenN=n;if(!follow)return;if(!b&&Date.now()-follow>3000){follow=0;return}var e=scroller();if(e.scrollHeight-e.scrollTop-e.clientHeight>60)e.scrollTop=e.scrollHeight}
+function hands(){follow=0}['wheel','touchmove'].forEach(function(x){addEventListener(x,hands,{passive:true})});
 function tick(){if(gone)return;var r=roleNow();if(r&&r!==ROLE){dispose();return}
- var on=!!r&&/chat\/chat/.test(location.pathname)&&!/historySelect|modelSelect/.test(location.pathname)||!!window.RVC_BASE,c=on?state():null;on=!!c&&place();top.hidden=dock.hidden=!on;if(!on){gar.hidden=true;pad.textContent='';padK='';return}
- paint(c);place();var ta=q1('textarea.uni-textarea-textarea'),v=ta?ta.value:'';pre.textContent=busy()?'等回覆寫完……':v.trim()?preview(c.s,v):'';
+ var on=!!r&&/chat\/chat/.test(location.pathname)&&!/historySelect|modelSelect/.test(location.pathname)||!!window.RVC_BASE,c;if(on){watch();settle();sweep()}c=on?state():null;on=!!c&&place();top.hidden=dock.hidden=!on;if(!on){gar.hidden=true;pad.textContent='';padK='';return}
+ paint(c);place();keep(busy());var ta=q1('textarea.uni-textarea-textarea'),v=ta?ta.value:'';if(v.trim())arm(v);pre.textContent=!window.RVC.ok?'判定還沒準備好，請稍等再送出。':busy()?'等回覆寫完……':v.trim()?preview(c.s,v):missed()?'上一句沒有附上判定，物資和進度都沒有變。可以再說一次，或回溯重來。':'';
  if(!was){was=true;setTimeout(function(){try{window.luna.scroll.toBottom()}catch(e){}},400)}}
 function onMsg(e){if(e.source===fr.contentWindow&&e.data&&e.data.rvc===1){ready=true;lastK='';tick()}}
-function dispose(){if(gone)return;gone=true;clearInterval(timer);removeEventListener('message',onMsg);[top,dock,gar,css,pad].forEach(function(e){e.remove()});delete window.RVC}
+function dispose(){if(gone)return;gone=true;clearInterval(timer);eye.disconnect();removeEventListener('message',onMsg);removeEventListener('wheel',hands);removeEventListener('touchmove',hands);[top,dock,gar,css,pad].forEach(function(e){e.remove()});delete window.RVC}
 addEventListener('message',onMsg);
-window.RVC={ver:'0.1',dispose:dispose,state:state,preview:function(t){return onSend(t)}};
-var tries=0;(function arm(){var L=window.luna;if(L&&typeof L.beforeSend==='function'){L.beforeSend(onSend);window.RVC.ok=true}else if(++tries<60)setTimeout(arm,500)})();
+window.RVC={ver:'0.2',dispose:dispose,state:state,preview:function(t){return judge(t)}};
+var tries=0;(function hook(){var L=window.luna;if(L&&typeof L.beforeSend==='function'){L.beforeSend(onSend);window.RVC.ok=true}else setTimeout(hook,++tries<60?500:3000)})();
 timer=setInterval(function(){try{tick()}catch(e){if(window.RVC)window.RVC.err=e.message}},400);

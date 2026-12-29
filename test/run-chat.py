@@ -1,4 +1,4 @@
-import subprocess,time,os
+import subprocess,time,os,json
 from playwright.sync_api import sync_playwright as S
 D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sv=subprocess.Popen(['python3','-m','http.server','8768','-d',D],stdout=-3,stderr=-3);time.sleep(1)
 ok=lambda n,c:print('OK ' if c else 'XX ',n)
@@ -25,5 +25,12 @@ try:
       a=g.evaluate("JSON.stringify(RVC.state().s)");g.reload();g.wait_for_selector('.rvc-op button');g.wait_for_timeout(1200);ok('重新整理讀回來',g.evaluate("JSON.stringify(RVC.state().s)")==a)
       hit('帶她上車');ok('她上車',g.evaluate("RVC.state().s.crew.length")==1);g.wait_for_timeout(900);g.screenshot(path=f'/tmp/c_{nm}6.png')
       g.evaluate("(()=>{L.lastChild.remove();L.lastChild.remove()})()");g.wait_for_timeout(600);ok('回溯自動退回',ph()=='meet')
+      g.fill('textarea','「慢一點。」');g.wait_for_timeout(600);ok('送出時用算好的',g.evaluate("(()=>{let a=performance.now(),o;o=hook('「慢一點。」');return performance.now()-a<2&&o.indexOf('[[RVC]]')==0})()"));g.fill('textarea','')
+      g.evaluate("RVC.ok=false");g.wait_for_timeout(600);ok('判定沒接上時按鈕不能按',g.evaluate("[...document.querySelectorAll('.rvc-dock button')].every(b=>b.disabled)") and '還沒準備好' in g.locator('.rvc-pre').inner_text());g.evaluate("RVC.ok=true");g.wait_for_timeout(600)
+      g.evaluate("(()=>{add(1,'沒附到判定的一句');add(0,'好。')})()");g.wait_for_timeout(700);ok('漏附時有提示','沒有附上判定' in g.locator('.rvc-pre').inner_text());g.evaluate("(()=>{L.lastChild.remove();L.lastChild.remove()})()")
+      a=g.evaluate("JSON.stringify(RVC.state().s)");g.evaluate("(()=>{RL0=RL;RL=RL.filter(r=>!/turn|bad/.test(r.id))})()");say('「規則壞掉了？」');ok('規則失效也不露資料','[[RVC]]' not in g.locator('.talk-list').inner_text() and '【結果】' not in g.locator('.talk-list').inner_text());ok('規則失效時進度照樣讀得到',g.evaluate("RVC.state().s.rel.length")==json.loads(a)['rel'].__len__());g.evaluate("RL=RL0")
+      g.evaluate("(()=>{window.NOSCROLL=1;AI=['字。'.repeat(500)];for(let i=0;i<6;i++)add(0,'舊回覆'.repeat(80));SC=MOB?document.scrollingElement:L.parentElement;SC.scrollTop=0})()");say('「妳還好嗎？」');g.wait_for_timeout(900)
+      ok('沒跟上時會拉到底',g.evaluate("SC.scrollHeight-SC.scrollTop-SC.clientHeight<90"));g.wait_for_timeout(3200);g.evaluate("SC.scrollTop=100");g.wait_for_timeout(1200);ok('往上看舊訊息不會被拉走',g.evaluate("SC.scrollTop")<150)
+      g.add_style_tag(content='.message-item,.item{content-visibility:auto;contain-intrinsic-size:auto 250px}');g.evaluate("AI=['他找到一箱罐頭，搬上車。']");say('「嗯。」');g.evaluate("SC.scrollTop=0");g.wait_for_timeout(700);ok('畫面外的回覆也檢查得到','食物' in g.evaluate("RVC.preview('「好。」').split('【更正】')[1]||''"))
       ok('不會左右捲動',g.evaluate("document.documentElement.scrollWidth<=innerWidth"));ok('沒有錯誤',not err and not g.evaluate("RVC.err"));print(err[:2],g.evaluate("RVC.err"))
 finally:sv.kill()

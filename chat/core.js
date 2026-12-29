@@ -111,7 +111,7 @@ function turn(s0,raw,lastAI){G=JSON.parse(JSON.stringify(s0));chip=[];did=[];con
  return{s:G,code:enc(G),chip:chip.join('　')||'物資沒有變化',brief:brief(did.join(''),no,slip,mood,stay),kind:r.a,claim:r.claim,slip}}
 /* 上一則 AI 有沒有多給東西。只抓「拿到＋物資」的句子，和上一回合的結果比 */
 function check(s,ai){if(!ai||!ai.t||ai.chip==null)return'';const gave=k=>new RegExp(NM[k]+' [+−]').test(ai.chip),bad=[];
- ai.t.split(/[。！？\n]/).forEach(x=>{if(/沒有|空的|不(是|能|夠)|如果|要是|「|只剩|找不到/.test(x))return;RES.forEach(([k,re])=>{if(re.test(x)&&/(找到|撿到|搬(上|回|進)|裝滿|加滿|灌進|塞進(後車廂|車)|收進)/.test(x)&&!gave(k)&&!bad.includes(NM[k]))bad.push(NM[k])})});return bad.join('、')}
+ ai.t.split(/[。！？\n]/).forEach(x=>{if(/沒有|空的|像|以為|不(是|能|夠)|如果|要是|「|只剩|找不到/.test(x))return;RES.forEach(([k,re])=>{if(re.test(x)&&/(找到|撿到|搬(上|回|進)|裝滿|加滿|灌進|塞進(後車廂|車)|收進)/.test(x)&&!gave(k)&&!bad.includes(NM[k]))bad.push(NM[k])})});return bad.join('、')}
 function brief(res,no,slip,mood,stay){const s=G,cr=s.crew.map((k,i)=>{const c=CH[k];return`${c.n}，女，${c.a} 歲，${c.j}。外型：${c.look}。個性：${c.ch}和主角的關係：${s.rel[i]<20?'陌生':s.rel[i]<40?'剛開始熟':s.rel[i]<60?'信任':s.rel[i]<80?'曖昧':'戀人'}。`}),c=P1(),o=[];
  const at=s.ph=='exit'||s.ph=='trunk'||s.ph=='radio'||s.ph=='route'?'隧道口外的山路':s.ph=='wild'?'野外路邊':plc()[0];
  o.push(`【現在】第 ${s.day} 天，${s.ph=='wild'||s.ph=='camp'?'夜晚':s.ph=='end'?'清晨':'白天'}，${at}。油${lv('f',15,35)}，水${lv('w',4,9)}，食物${lv('e',4,9)}${s.car<50?'，車子有破損':''}${s.hp<40?'，主角受傷了':''}。車內牆上：${WPN.filter((_,i)=>s.wp>>i&1).join('、')||'空的'}。`);

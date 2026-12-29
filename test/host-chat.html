@@ -5,7 +5,7 @@ A.innerHTML=MOB?'<div class="fui-nav__bar" style="position:fixed;top:0;left:0;ri
 var L=document.querySelector('.talk-list'),ta=document.querySelector('textarea'),bt=document.querySelector('[data-lt=send]'),SENT=[],hook=null,RL=null,AI=['他照做了。風很大。'];
 window.luna={beforeSend:f=>{hook=f;return true},input:{set:t=>{ta.value=t}},scroll:{toBottom(){var s=MOB?document.scrollingElement:L.parentElement;s.scrollTop=1e9}}};window.RVC_BASE=location.origin+'/';
 function rep(t){RL.forEach(r=>{var m=r.find.match(/^\/([\s\S]*)\/g$/);if(r.id!='rvc-boot')t=m?t.replace(new RegExp(m[1],'g'),r.replace):t.split(r.find).join(r.replace)});return t}
-function add(u,t){var d=document.createElement('div');d.className=(MOB?'item ':'message-item ')+(u?'is-user':'is-ai');if(MOB){d.setAttribute('data-lt','message');d.setAttribute('data-lt-role',u?'user':'ai')}d.innerHTML='<div class="message-bubble">'+rep(t).replace(/\n/g,'<br>')+'</div>';L.append(d);luna.scroll.toBottom();return d}
+function add(u,t){var d=document.createElement('div');d.className=(MOB?'item ':'message-item ')+(u?'is-user':'is-ai');if(MOB){d.setAttribute('data-lt','message');d.setAttribute('data-lt-role',u?'user':'ai')}d.innerHTML='<div class="message-bubble">'+rep(t).replace(/\n/g,'<br>')+'</div>';L.append(d);if(!window.NOSCROLL)luna.scroll.toBottom();return d}
 function hist(){try{return JSON.parse(sessionStorage[CV]||'[]')}catch(e){return[]}}
 function put(x){var h=hist();h.push(x);sessionStorage[CV]=JSON.stringify(h)}
 bt.onclick=function(){var t=ta.value;if(!t||bt.classList.contains('is-stop'))return;if(hook)t=hook(t);SENT.push(t);ta.value='';add(1,t);put([1,t]);bt.classList.add('is-stop');setTimeout(()=>{bt.classList.remove('is-stop');var a=AI.length>1?AI.shift():AI[0];add(0,a);put([0,a])},500)};
