@@ -24,7 +24,7 @@
   }
   function busy() {
     if (document.querySelector('[data-lt="send"].is-stop')) return true;
-    if ((document.body.innerText || '').indexOf('正在回覆') >= 0) return true;
+    if ((document.body.innerText || '').search(/正在回[覆复]/) >= 0) return true;
     return [].some.call(document.querySelectorAll('uni-text span'), function (e) { return e.textContent.trim() === '思考中'; });
   }
   function near(e) { return e.scrollHeight - e.scrollTop - e.clientHeight < Math.max(1200, e.clientHeight * 2); }
@@ -48,7 +48,7 @@
       [].forEach.call(n.childNodes, walk);
       if (blk) t += '\n';
     })(m);
-    return t.replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim().slice(0, 12000);
+    return t.replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim().replace(/^(正在回[覆复]|思考中)[.…。]*$/, '').slice(0, 12000);
   }
   function replies(list) {
     var num = 0, out = [];
@@ -159,7 +159,7 @@
     else if (e.target.className === 'rv-fab') setOpen(true);
   });
   document.body.appendChild(root); window.addEventListener('message', onMsg);
-  window.RVP = { ver: '0.1', dispose: dispose };
+  window.RVP = { ver: '0.2', dispose: dispose };
   loadFrame(); setOpen(true);
   var L = window.luna;
   if (L && L.beforeSend) L.beforeSend(function (t) {

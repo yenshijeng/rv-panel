@@ -13,7 +13,7 @@ SV.put(key(),x).then(()=>{if(SV.bad)fail='這台裝置存不了檔，離開前�
 function adopt(x){load(x.G);snaps=x.snaps||{};menu=false;inn=null}
 /* ---------- 給 AI 的內容 ---------- */
 const MAINS=['一台一樣的車','設卡','大岔路','被趕出來的人','沒人收的信','念里程數的人','里程紀錄的主人','入口的規矩','空的村子','油價','追上來的人','桃源','南門，日出'];
-function who1(k,met){const c=P[k];return`${c.n}，女，${c.a} 歲，${c.j}，${met?'路上剛遇到，還不認識玩家':'與玩家的關係：'+stage(k)+(G.first[k]>(G.sc.hot?1:0)?'，已有親密關係':'')}。個性：${c.ch}${(w=>w>0?'想去'+DEST[G.dest]:w<0?'不想去'+DEST[G.dest]:'對'+DEST[G.dest]+'沒有意見')(WANT[k][['city','haven','drive'].indexOf(G.dest)])}，因為${WHY[k]}。${G.sec[k]?'她已經告訴玩家：'+c.sec:''}${G.rel[k]>=LOVE[k].th&&!met?'感情上：'+c.love:''}`}
+function who1(k,met){const c=P[k];return`${c.n}，女，${c.a} 歲，${c.j}，${met?'路上剛遇到，還不認識玩家':'與玩家的關係：'+stage(k)+(G.first[k]>(G.sc.hot?1:0)?'，已有親密關係':'')}。外型：${c.look}。個性：${c.ch}${(w=>w>0?'想去'+DEST[G.dest]:w<0?'不想去'+DEST[G.dest]:'對'+DEST[G.dest]+'沒有意見')(WANT[k][['city','haven','drive'].indexOf(G.dest)])}，因為${WHY[k]}。${G.sec[k]?'她已經告訴玩家：'+c.sec:''}${G.rel[k]>=LOVE[k].th&&!met?'感情上：'+c.love:''}`}
 function brief(num){const s=G.sc,me=s.who||s.meet,o=[];o.push(`【旅程】第 ${G.day} 天${s.night?'，夜晚':''}｜${G.wild?'野外路邊，':''}${TER[G.t][0]}｜第${'一二三'[chapter()-1]}章，第 ${G.stop} 站${G.end<900?'，共 '+G.end+' 站':''}｜要去：${DEST[G.dest]}`);
 o.push(`【主角】${G.name||'玩家'}${G.look?'，'+G.look:''}${G.job?'，以前是'+G.job:''}。車主，開車的人。`);
 o.push(`【車】老露營車｜${Object.keys(PART).filter(k=>G.S[k]).map(k=>PART[k][G.S[k]][0]).join('、')||'還沒改裝'}${G.car<50?'｜車身有破損':''}${G.w<n()*3?'｜水快沒了':''}${G.e<n()*3?'｜食物快沒了':''}${G.f<25?'｜油快沒了':''}`);
