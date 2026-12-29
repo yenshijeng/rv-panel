@@ -1,0 +1,20 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>車</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#1d1a17}#v{position:absolute;inset:0;overflow:hidden}#st{position:absolute;left:0;width:100%;aspect-ratio:1344/768;transition:top .5s,transform .5s}#st>img,#car img{position:absolute;left:0;top:0;width:100%}#car{position:absolute;inset:0}.p{position:absolute;transition:opacity .4s}.p img{position:relative;width:100%;display:block}.p.u{overflow:hidden}</style>
+<div id="v"><div id="st"></div></div><script src="../js/art.js?v=2"></script><script>
+const W=1344,H=768,st=document.getElementById('st'),HOST='https://lunatalk.ai',NF='brightness(.4) saturate(.75) hue-rotate(8deg)';
+const CF={road:'none',ruins:'brightness(.88) saturate(.85)',gas:'brightness(1.02) sepia(.08)',rain:'brightness(.5) saturate(.75) hue-rotate(8deg)',camp:'brightness(.55) saturate(.9)',tunnel:'none'};
+const im=(k,p)=>{const e=new Image;if(k)e.src=I[k];e.alt='';p.append(e);return e},pos=(e,x,y,w,h)=>{e.style.left=x/W*100+'%';e.style.top=y/H*100+'%';e.style.width=w/W*100+'%';if(h)e.style.height=h/H*100+'%'};
+const bg=im('bg_road',st),car=document.createElement('div');car.id='car';st.append(car);const E={};for(const k of['base','rear1','rear2','rear3','body1','tire1','dmg','dmgA','interior','front1','roof1','roof2'])E[k]=im(k,car);const WE=['gun','axe','bow'].map(k=>I['wp_'+k]?im('wp_'+k,car):null),fire=im('fire',st),PE={},WP=[[396,318,108,90],[482,340,160,0]];
+function draw(d){const t=I['bg_'+d.t]?d.t:'road',own=t=='rain'||t=='camp',cp=t=='camp',tn=t=='tunnel',V=!tn&&d.V,f=d.nite&&!own?NF:CF[t],S={roof:d.S[0],front:d.S[1],body:d.S[2],tire:d.S[3],rear:d.S[4]};
+if(bg.dataset.k!=t){bg.dataset.k=t;bg.src=I['bg_'+t]}bg.style.filter=d.nite&&!own?NF:'none';fire.style.display=cp?'':'none';car.style.cssText=tn?'transform:scale(.6);transform-origin:100% 90%':'';
+for(const k in E){let on=k=='base'||k=='interior'&&V||k==(S.body?'dmgA':'dmg')&&d.car<50&&!V;const m=k.match(/^(roof|front|body|tire|rear)(\d)$/);if(m)on=S[m[1]]==m[2]&&!(m[1]=='body'&&V);E[k].style.display=on?'':'none';E[k].style.filter=k=='interior'?'none':f}
+let n=0;WE.forEach((e,i)=>{if(!e)return;const on=V&&d.wp>>i&1;e.style.display=on?'':'none';if(on){const[x,y,w,r]=WP[Math.min(1,n++)];pos(e,x,y,w);e.style.transform=`rotate(${r}deg)`}});
+const want={};d.crew.slice(0,3).forEach((k,i)=>{const q=V?[[335,437,112],[575,493,196],[720,536,196]][i]:cp?[[985,735,132],[850,742,132],[715,722,238]][i]:null;if(q)want[k]=[q,V?i==0:cp&&i<2,V?'none':cp?'brightness(.82) sepia(.3) saturate(1.2)':f]});
+if(d.meet)want[d.meet]=[cp?[860,738,240]:[1245,714,240],false,d.nite?'brightness(.75)':cp?'brightness(.82) sepia(.3) saturate(1.2)':f];
+for(const k in PE)if(!want[k]){PE[k].remove();delete PE[k]}
+for(const k in want){const[q,sit,fl]=want[k],z=k+(sit?'_si':'_st');let b=PE[k];if(!b){b=PE[k]=document.createElement('div');b.className='p';b.style.opacity=0;im('',b);st.append(b)}const e=b.firstChild,go=()=>{const w=q[2]*(e.naturalWidth/e.naturalHeight||.4);pos(b,q[0]-w/2,q[1]-q[2],w);b.style.opacity=1};e.style.filter=fl;if(e.dataset.k!=z){e.dataset.k=z;e.onload=go;e.src=I[z]}else go()}
+last=d;fit()}
+let last;function fit(){if(!last)return;const w=innerWidth,h=innerHeight,k=w/W,top=last.t=='tunnel'?150:last.S[0]==2?60:170,bot=700,sc=Math.min(1,h/((bot-top)*k));st.style.transformOrigin='50% 0';st.style.transform=sc<1?`scale(${sc})`:'';st.style.top=-top*k*sc+(h-(bot-top)*k*sc)/2+'px'}
+addEventListener('resize',fit);addEventListener('message',e=>{if(e.data&&e.data.rvc===1&&(e.origin===HOST||e.origin===location.origin))draw(e.data)});
+if(parent!==window)parent.postMessage({rvc:1,t:'ready'},'*');else draw({t:'tunnel',S:[0,0,0,0,0],crew:[],wp:0,car:100});
+</script>

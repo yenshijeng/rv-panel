@@ -4,7 +4,7 @@ const CF={road:'none',ruins:'brightness(.88) saturate(.85)',gas:'brightness(1.02
 const E={},pos=(e,x,y,w,h)=>{e.style.left=x/W*100+'%';e.style.top=y/H*100+'%';e.style.width=w/W*100+'%';e.style.height=h?h/H*100+'%':''};
 const im=(k,p)=>{const e=new Image;e.src=I[k];e.alt='';p.insertBefore(e,p==st?$('eye'):null);return e},bg=im('bg_road',st),car=document.createElement('div');car.id='car';st.insertBefore(car,$('eye'));for(const k of ['base','rear1','rear2','rear3','body1','tire1','dmg','dmgA','interior','front1','roof1','roof2'])E[k]=im(k,car);const fire=im('fire',st),WE={};for(const k in WP)if(I['wp_'+k])WE[k]=im('wp_'+k,car);
 const PE={},AR={};for(const k in P){const b=document.createElement('button');b.className='p';b.setAttribute('aria-label',P[k].n);const e=document.createElement('img');e.alt='';b.append(e);st.insertBefore(b,$('eye'));PE[k]=[b,e];b.onclick=()=>{if(G&&G.sc.night&&!wait()){const i=G.sc.ch.findIndex(c=>c.a[0]=='with'&&c.a[1]==k&&!c.d);if(i>=0)go(i)}};for(const s of ['_st','_si']){const i=new Image;i.onload=()=>{AR[k+s]=i.width/i.height;if(G)draw()};i.src=I[k+s]}}
-const WPOS=[[430,250,120],[590,250,120]];
+const WPOS=[[396,318,108,90],[482,340,160,0]];
 let inn=null,menu=true,role='',conv='',list=[],snaps={},busy=false,live='',where=null,recent=null,started=!IN,sentAt=0,fail='',form={name:'',look:'',job:''};
 const FAC={};C.forEach(c=>FAC[c.n]=c.k);
 /* ---------- 存檔 ---------- */
@@ -51,10 +51,10 @@ if(d.t=='busy'){const ch=busy!=d.on||live!=(d.live||'');busy=d.on;live=d.live||'
 if(d.t=='sent'&&!d.ok&&G&&G.pend==d.n){fail=d.s;sentAt=0;R()}});
 /* ---------- 畫面 ---------- */
 function draw(){const s=menu?{}:G.sc,S=G?G.S:{roof:0,front:0,body:0,tire:0,rear:0},t=menu?(I.bg_tunnel?'tunnel':'road'):I['bg_'+G.t]?G.t:'road',nite=!!s.night,own=t=='rain'||t=='camp',cp=t=='camp',parked=!menu&&!G.wild&&(cp||t=='gas')&&!s.route;
-const auto=!menu&&t!='tunnel'&&!s.route&&(!parked||s.night)&&!s.chap&&!s.big,V=inn==null?auto:inn,f=nite&&!own?NF:CF[t];$('eye').textContent=V?'看車外':'看車內';$('eye').style.display=menu?'none':'';
+const auto=!menu&&!s.route&&(!parked||s.night)&&!s.chap&&!s.big,tn=t=='tunnel',V=!tn&&(inn==null?auto:inn),f=nite&&!own?NF:CF[t];$('eye').textContent=V?'看車外':'看車內';$('eye').style.display=menu||tn?'none':'';$('car').style.cssText=tn?'transform:scale(.6);transform-origin:100% 90%':'';
 if(bg.dataset.k!=t){bg.dataset.k=t;bg.src=I['bg_'+t]}bg.style.filter=nite&&!own?NF:'none';fire.style.display=cp?'':'none';const hurt=G&&!menu&&G.car<50;
 for(const k in E){let on=k=='base'||k=='interior'&&V||k==(S.body?'dmgA':'dmg')&&hurt&&!V;const m=k.match(/^(roof|front|body|tire|rear)(\d)$/);if(m)on=S[m[1]]==m[2]&&!(m[1]=='body'&&V);E[k].style.display=on?'':'none';E[k].style.filter=k=='interior'?'none':f}
-['gun','axe','bow'].forEach(k=>{const e=WE[k];if(!e)return;const i=G&&!menu&&V?G.wp.indexOf(k):-1;e.style.display=i<0?'none':'';if(i>=0){const[x,y,w]=WPOS[i];e.style.cssText+=`;left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%`}});
+['gun','axe','bow'].forEach(k=>{const e=WE[k];if(!e)return;const i=G&&!menu&&V?G.wp.indexOf(k):-1;e.style.display=i<0?'none':'';if(i>=0){const[x,y,w,r]=WPOS[i];e.style.cssText+=`;left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;transform:rotate(${r}deg)`}});
 const a=G&&!menu?(s.hot&&s.who?[s.who]:s.night&&s.who&&G.crew.includes(s.who)?[s.who,...G.crew.filter(x=>x!=s.who)]:G.crew.slice()):[],up3=s.hot&&/瞭望台/.test(s.title);
 C.forEach(c=>{const k=c.k,[b,e]=PE[k],i=a.indexOf(k),wf=cp?'brightness(.82) sepia(.3) saturate(1.2)':f;let q=null,sit=false,fl=f,up=false;
 if(s.meet==k){q=cp?[860,738,240]:[1245,714,240];fl=nite?'brightness(.75)':wf}else if((i==3||up3&&i==0)&&S.roof==2){up=true;fl='brightness(.8)'}else if(i>=0&&i<3||i==3){if(V){sit=i==0;q=[[335,437,112],[575,493,196],[720,536,196]][i];fl='none'}else if(cp){sit=i<2;q=[[985,735,132],[850,742,132],[715,722,238],[590,728,238]][i];fl=wf}else if(parked)q=[[760,722,238],[905,728,238],[1035,722,238],[640,730,238]][i]}
@@ -85,6 +85,6 @@ function home(){const o=$('ov');if(!started){o.innerHTML='<h1>末日房車</h1>'
 if(recent){const c=document.createElement('div');c.className='o';c.style.margin='12px 0';mk(c,`接續上次的旅程（第 ${recent.G.stop} 站，第 ${recent.G.day} 天）`,()=>{cont(recent.G);R();arm()});o.append(c)}
 const lab=(t,id,ph,big)=>{const l=document.createElement('label');l.textContent=t;l.htmlFor=id;o.append(l);const e=document.createElement(big?'textarea':'input');e.id=id;e.placeholder=ph;e.value=form[id];e.maxLength=big?120:20;e.oninput=()=>form[id]=e.value;o.append(e)};
 lab('你的名字','name','可以不填');lab('外型','look','例如：三十歲，高個子，左手有舊傷',1);lab('你的工作','job','例如：外送員');
-const cl=t=>String(t||'').replace(/[\[\]【】<>]/g,'').trim(),b=mk(o,'開進隧道',()=>{const m=list.reduce((a,x)=>Math.max(a,x.n||0),0);newGame({dest:'city',name:cl(form.name),look:cl(form.look),job:cl(form.job)});G.n=G.ack=m;snaps={};menu=false;inn=null;save();R();arm()});b.style.cssText='background:#d98b3a;color:#1d1207;font-weight:700;min-height:48px;border:0;border-radius:8px;width:100%'}
+const cl=t=>String(t||'').replace(/[\[\]【】<>]/g,'').trim(),b=mk(o,'開進隧道',()=>{const m=list.reduce((a,x)=>Math.max(a,x.n||0),0);newGame({dest:'city',name:cl(form.name),look:cl(form.look),job:cl(form.job)});G.n=G.ack=m;snaps={};menu=false;inn=null;save();R();arm()});b.style.cssText='margin-top:18px;background:#d98b3a;color:#1d1207;font-weight:700;min-height:48px;border:0;border-radius:8px;width:100%'}
 $('eye').onclick=()=>{const v=$('eye').textContent=='看車外';inn=!v;draw()};
 R();post({t:'hello'});
