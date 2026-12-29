@@ -8,8 +8,8 @@ try:
     cx.route('**/js/app.js*',lambda r:r.fulfill(content_type='text/javascript',body=open(D+'/js/app.js').read().replace("'https://lunatalk.ai'","location.origin")))
     g=cx.new_page();g.on('pageerror',lambda e:err.append(str(e)))
     def op(c='c1'):
-        g.goto('http://127.0.0.1:8765/test/host.html?roleId=r1&conv='+c);g.wait_for_selector('#rv-root iframe');f=g.frame_locator('#rv-root iframe');f.locator('text=發動車子').or_(f.locator('#ch button').first).first.wait_for(timeout=15000);g.wait_for_timeout(600);return f,[x for x in g.frames if 'index.html' in x.url][0]
-    f,F=op();f.locator('#name').fill('阿凱');f.locator('#look').fill('三十歲，左手有舊傷');g.screenshot(path='/tmp/h0.png');f.locator('text=發動車子').click()
+        g.goto('http://127.0.0.1:8765/test/host.html?roleId=r1&conv='+c);g.wait_for_selector('#rv-root iframe');f=g.frame_locator('#rv-root iframe');f.locator('text=開進隧道').or_(f.locator('#ch button').first).first.wait_for(timeout=15000);g.wait_for_timeout(600);return f,[x for x in g.frames if 'index.html' in x.url][0]
+    f,F=op();f.locator('#name').fill('阿凱');f.locator('#look').fill('三十歲，左手有舊傷');g.screenshot(path='/tmp/h0.png');f.locator('text=開進隧道').click();g.screenshot(path='/tmp/o1.png')
     idle=lambda:F.wait_for_function("!G.pend&&!busy",timeout=20000)
     for i in range(40):
         if F.evaluate("G.sc.meet"):break
