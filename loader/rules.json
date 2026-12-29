@@ -1,0 +1,28 @@
+{
+ "cardFormat": "mmd",
+ "mountLayer": "under",
+ "mountTrigger": "[[RV_PANEL]]",
+ "rules": [
+  {
+   "id": "rv-panel",
+   "name": "面板載入器",
+   "find": "[[RV_PANEL]]",
+   "replace": "<span hidden></span><img src=\"data:,\" alt=\"\" style=\"display:none\" onerror=\"this.onerror=null;window.RV_LOADER=1;if(!window.RVP&&!document.getElementById('rv-ld')){var s=document.createElement('script');s.id='rv-ld';s.src='https://yenshijeng.github.io/rv-panel/loader/loader.js?v='+Math.floor(Date.now()/600000);s.onload=s.onerror=function(){s.remove()};document.head.appendChild(s)}\">",
+   "enabled": true
+  },
+  {
+   "id": "rv-state",
+   "name": "收起旅程資料",
+   "find": "/\\[\\[RV\\]\\]#(\\d+)[\\s\\S]*?\\[\\[\\/RV\\]\\]/g",
+   "replace": "<div class=\"rv-n\" style=\"display:none\">$1</div><small>（已附旅程資料）</small>",
+   "enabled": true
+  },
+  {
+   "id": "rv-op",
+   "name": "本局起點",
+   "find": "[[RV_OP]]",
+   "replace": "<span class=\"rv-op\" style=\"display:none\"></span>",
+   "enabled": true
+  }
+ ]
+}
