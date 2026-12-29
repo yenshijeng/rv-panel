@@ -1,0 +1,42 @@
+{
+ "cardFormat": "mmd",
+ "mountLayer": "under",
+ "mountTrigger": "[[RVS_ON]]",
+ "rules": [
+  {
+   "id": "rvs-boot",
+   "name": "面板載入器",
+   "find": "[[RVS_ON]]",
+   "replace": "<span hidden></span><img src=\"data:,\" alt=\"\" style=\"display:none\" onerror=\"this.onerror=null;window.RVS_LOADER=1;if(!window.RVS&&!document.getElementById('rvs-ld')){var s=document.createElement('script');s.id='rvs-ld';s.src='https://yenshijeng.github.io/rv-panel/story/loader.js?v='+Math.floor(Date.now()/600000);s.onload=s.onerror=function(){s.remove()};document.head.appendChild(s)}\">",
+   "enabled": true
+  },
+  {
+   "id": "rvs-turn",
+   "name": "收起判定資料",
+   "find": "/\\[\\[RVS\\]\\]〔([^〔〕<>]*)〕〔([^〔〕<>]*)〕〔([^〔〕<>]*)〕[\\s\\S]*?\\[\\[\\/RVS\\]\\]\\s*/g",
+   "replace": "<span class=\"rvs-s\" style=\"display:none\">$1</span><span class=\"rvs-n\" style=\"display:none\">$3</span><span class=\"rvs-c\" style=\"display:block;margin:0 0 6px;padding:2px 10px;border-radius:8px;background:#3a2c1c;color:#ffcf8f;font-size:13px\">$2</span>",
+   "enabled": true
+  },
+  {
+   "id": "rvs-bad",
+   "name": "收起不完整的資料",
+   "find": "/\\[\\[RVS\\]\\][\\s\\S]*?\\[\\[\\/RVS\\]\\]/g",
+   "replace": "",
+   "enabled": true
+  },
+  {
+   "id": "rvs-ev",
+   "name": "藏起 AI 的事件區塊",
+   "find": "/```rvs\\s*([^<>`]*)```/g",
+   "replace": "<div class=\"rvs-ev\" style=\"display:none\">$1</div>",
+   "enabled": true
+  },
+  {
+   "id": "rvs-op",
+   "name": "本局起點",
+   "find": "[[RVS_OP]]",
+   "replace": "<span class=\"rvs-op\" style=\"display:none\"></span>",
+   "enabled": true
+  }
+ ]
+}

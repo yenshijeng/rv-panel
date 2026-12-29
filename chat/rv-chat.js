@@ -148,6 +148,7 @@ var css=el('style','',doc.head);css.textContent='.rvc{position:fixed;z-index:30;
 +'.rvc button{font:inherit;color:inherit;cursor:pointer;background:#332d27;border:1px solid #6a5c4c;border-radius:8px;min-height:40px;padding:5px 12px;text-align:left}.rvc button:disabled{opacity:.45;cursor:default}.rvc button:focus-visible{outline:2px solid #ffd58a}'
 +'.rvc-top{background:#1d1a17;border-bottom:1px solid #51473c;overflow:hidden}.rvc-top iframe{display:block;width:100%;border:0;pointer-events:none}.rvc-tap{position:absolute!important;inset:0;background:none!important;border:0!important;border-radius:0!important}'
 +'.rvc-hud{position:relative;display:flex;gap:3px 9px;align-items:center;padding:4px 6px 4px 10px;font-size:12.5px;color:#c9bcaa;background:#1d1a17;pointer-events:none}.rvc-hud span{white-space:nowrap}.rvc-hud span b{color:#fff;font-weight:600;margin-left:2px}.rvc-hud .lo b{color:#ff9a7a}.rvc-hud button{pointer-events:auto;margin-left:auto;min-height:32px;padding:2px 8px;font-size:12.5px;white-space:nowrap}'
++'textarea.rvc-hide{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important}'
 +'.rvc-dock{background:rgba(29,26,23,.96);border-top:1px solid #51473c;padding:8px 10px}.rvc-pre{font-size:13.5px;color:#ffcf8f;padding:0 2px 5px}.rvc-pre:empty{display:none}.rvc-op{display:flex;flex-wrap:wrap;gap:6px}.rvc-op button small{display:block;font-size:12px;color:#c3b6a3}'
 +'.rvc-gar{background:#25211d;border:1px solid #6a5c4c;border-radius:0 0 10px 10px;padding:12px;overflow:auto}.rvc-gar h4{margin:0 0 6px;font-size:16px}.rvc-gar p{margin:4px 0 10px;font-size:14px;color:#c3b6a3}.rvc-gar .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rvc-gar small{display:block;font-size:12.5px;color:#c3b6a3}';
 var top=el('div','rvc rvc-top',doc.body),fr=el('iframe','',top),tap=el('button','rvc-tap',top),hud=el('div','rvc-hud',top),dock=el('div','rvc rvc-dock',doc.body),pre=el('div','rvc-pre',dock),box=el('div','rvc-op',dock),gar=el('div','rvc rvc-gar',doc.body);
@@ -181,15 +182,24 @@ var lastOut='',TK='[['+'RVC]]',TE='[['+'/RVC]]';
 /* 平台只給 50 毫秒：打字時先算好，送出時直接用 */
 var armed={t:'',at:0,out:''};
 function arm(t){t=String(t||'');if(!t.trim()||gone){armed.t='';return}var keepLast=lastOut;armed.t='';var o=judge(t);lastOut=keepLast;if(o!==t)armed={t:t,at:Date.now(),out:o}}
-function onSend(t){if(typeof t==='string'&&armed.t&&armed.t.trim()===t.trim()&&Date.now()-armed.at<1500&&roleNow()===ROLE){lastOut=armed.out;armed.t='';return lastOut}return judge(t)}
+function onSend(t){if(mine&&t===mine)return t;if(typeof t==='string'&&armed.t&&armed.t.trim()===t.trim()&&Date.now()-armed.at<1500&&roleNow()===ROLE){lastOut=armed.out;armed.t='';return lastOut}return judge(t)}
 function judge(t){try{if(gone||roleNow()!==ROLE||typeof t!=='string'||t===lastOut)return t;
  sweep();var c=state();if(!c)return t;t=t.split('[[').join('「').split(']]').join('」').replace(/[〔〕]/g,'').replace(/【(結果|不算數|更正|寫法|現在|判定)】/g,'');
  var r=turn(c.s,t,c.ai);return lastOut=TK+'〔'+r.code+'〕〔'+r.chip+'〕\n'+r.brief+'\n'+TE+'\n\n'+t}catch(e){window.RVC&&(window.RVC.err=e.message);return t}}
-function fill(t){var ta=q1('textarea.uni-textarea-textarea');if(!ta||busy()||!window.RVC.ok)return;if(ta.value.trim()&&!opts(state().s).some(function(o){return o[1]===ta.value})){pre.textContent='輸入框裡還有你打的字，先送出或清掉。';return}
- var L=window.luna;if(L&&L.input&&L.input.set)L.input.set(t);else{Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(ta,t);ta.dispatchEvent(new Event('input',{bubbles:true}))}
- var go=function(){var b=q1('[data-lt="send"]');if(b)b.click()},left=function(){return ta.isConnected&&ta.value===t};setTimeout(function(){if(left())go()},180);setTimeout(function(){if(left()&&!busy())go()},1500);arm(t);inn=null;gar.hidden=true}
+/* 先組好、塞進輸入框、再按送出（和全畫面版同一招），不靠平台的 beforeSend 時限 */
+var mine='',pass=false,going=false;
+function sendBtn(){return q1('[data-lt="send"]')}
+function put(ta,t){var L=window.luna;if(L&&L.input&&L.input.set)L.input.set(t);if(ta.value!==t){Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(ta,t);ta.dispatchEvent(new Event('input',{bubbles:true}))}}
+function ship(t){var ta=q1('textarea.uni-textarea-textarea');if(!ta||going||busy()||!t.trim())return;var o=judge(t);if(o===t){pre.textContent='判定還沒準備好，這句先沒送出。';return}
+ going=true;mine=o;ta.classList.add('rvc-hide');put(ta,o);var n=0;
+ var end=function(ok){going=false;ta.classList.remove('rvc-hide');if(!ok&&ta.isConnected&&ta.value===o){put(ta,t);lastOut='';pre.textContent='沒有送出去，請再按一次送出。'}};
+ var go=function(){if(gone)return end(true);if(!ta.isConnected||ta.value!==o)return end(true);if(++n>12)return end(false);if(!busy()&&(n===1||n%4===0)){var b=sendBtn();if(b){pass=true;try{b.click()}finally{pass=false}}}setTimeout(go,n===1?250:200)};setTimeout(go,120)}
+function onTap(e){if(gone||pass||roleNow()!==ROLE)return;var b=e.target.closest&&e.target.closest('[data-lt="send"]');if(!b||busy())return;var ta=q1('textarea.uni-textarea-textarea');if(!ta||!ta.value.trim()||(mine&&ta.value===mine))return;if(top.hidden)return;e.preventDefault();e.stopImmediatePropagation();ship(ta.value)}
+addEventListener('click',onTap,true);
+function fill(t){var ta=q1('textarea.uni-textarea-textarea');if(!ta||busy()||going)return;if(ta.value.trim()&&!opts(state().s).some(function(o){return o[1]===ta.value})){pre.textContent='輸入框裡還有你打的字，先送出或清掉。';return}
+ ship(t);inn=null;gar.hidden=true}
 var IC={f:'油',w:'水',e:'食',p:'零件',hp:'體',car:'車'},lastK='';
-function paint(c){var s=c.s,b=busy()||!window.RVC.ok,night=s.ph==='wild'||s.ph==='camp',tun=['exit','trunk','radio','route'].indexOf(s.ph)>=0,V=inn==null?night||s.ph==='trunk'||s.ph==='radio':inn;
+function paint(c){var s=c.s,b=busy()||going,night=s.ph==='wild'||s.ph==='camp',tun=['exit','trunk','radio','route'].indexOf(s.ph)>=0,V=inn==null?night||s.ph==='trunk'||s.ph==='radio':inn;
  var d={rvc:1,t:tun&&!(V&&s.wp)&&s.ph!=='trunk'?'tunnel':tun?'road':s.ph==='wild'?'road':PK[s.pl],nite:night,V:V&&!(tun&&!s.wp),S:s.S,wp:s.wp,car:s.car,crew:s.crew.map(function(i){return CH[i].k}),meet:s.ph==='meet'?CH[s.who].k:''};
  if(d.t==='road'&&tun&&!s.wp)d.t='tunnel';
  var k=JSON.stringify([d,s,b,open,innerWidth]);if(k===lastK)return;lastK=k;if(ready)fr.contentWindow.postMessage(d,OR);
@@ -218,12 +228,12 @@ function keep(b){var n=msgs().a.filter(isUser).length;if(seenN>=0&&n>seenN)follo
 function hands(){follow=0}['wheel','touchmove'].forEach(function(x){addEventListener(x,hands,{passive:true})});
 function tick(){if(gone)return;var r=roleNow();if(r&&r!==ROLE){dispose();return}
  var on=!!r&&/chat\/chat/.test(location.pathname)&&!/historySelect|modelSelect/.test(location.pathname)||!!window.RVC_BASE,c;if(on){watch();settle();sweep()}c=on?state():null;on=!!c&&place();top.hidden=dock.hidden=!on;if(!on){gar.hidden=true;pad.textContent='';padK='';return}
- paint(c);place();keep(busy());var ta=q1('textarea.uni-textarea-textarea'),v=ta?ta.value:'';if(v.trim())arm(v);pre.textContent=!window.RVC.ok?'判定還沒準備好，請稍等再送出。':busy()?'等回覆寫完……':v.trim()?preview(c.s,v):missed()?'上一句沒有附上判定，物資和進度都沒有變。可以再說一次，或回溯重來。':'';
+ paint(c);place();keep(busy());var ta=q1('textarea.uni-textarea-textarea'),v=ta?ta.value:'';if(v.trim()&&!going)arm(v);if(!going)pre.textContent=busy()?'等回覆寫完……':v.trim()?preview(c.s,v):missed()?'上一句沒有附上判定，物資和進度都沒有變。可以再說一次，或回溯重來。':'';
  if(!was){was=true;setTimeout(function(){try{window.luna.scroll.toBottom()}catch(e){}},400)}}
 function onMsg(e){if(e.source===fr.contentWindow&&e.data&&e.data.rvc===1){ready=true;lastK='';tick()}}
-function dispose(){if(gone)return;gone=true;clearInterval(timer);eye.disconnect();removeEventListener('message',onMsg);removeEventListener('wheel',hands);removeEventListener('touchmove',hands);[top,dock,gar,css,pad].forEach(function(e){e.remove()});delete window.RVC}
+function dispose(){if(gone)return;gone=true;clearInterval(timer);eye.disconnect();removeEventListener('message',onMsg);removeEventListener('click',onTap,true);removeEventListener('wheel',hands);removeEventListener('touchmove',hands);[top,dock,gar,css,pad].forEach(function(e){e.remove()});delete window.RVC}
 addEventListener('message',onMsg);
-window.RVC={ver:'0.2',dispose:dispose,state:state,preview:function(t){return judge(t)}};
+window.RVC={ver:'0.3',dispose:dispose,state:state,preview:function(t){return judge(t)}};
 var tries=0;(function hook(){var L=window.luna;if(L&&typeof L.beforeSend==='function'){L.beforeSend(onSend);window.RVC.ok=true}else setTimeout(hook,++tries<60?500:3000)})();
 timer=setInterval(function(){try{tick()}catch(e){if(window.RVC)window.RVC.err=e.message}},400);
 })();

@@ -1,0 +1,49 @@
+import subprocess,time,os,json
+from playwright.sync_api import sync_playwright as S
+D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sv=subprocess.Popen(['python3','-m','http.server','8769','-d',D],stdout=-3,stderr=-3);time.sleep(1)
+bad=[0]
+def ok(n,c):
+  print('OK ' if c else 'XX ',n)
+  if not c:bad[0]+=1
+def R(ev='[]',txt='風很大。',nm=''):
+  return '<p class="hc-st">第 1 天｜白天｜路上｜晴</p>\n<p class="hc-p">'+txt+'</p>\n'+(('<p class="hc-d">【'+nm+'】「你好。」</p>\n') if nm else '')+'```rvs\n{"events":'+ev+'}\n```\n<hc-btn send="我抬頭看天空。">1. 看天空</hc-btn>'
+try:
+  with S() as p:
+    b=p.chromium.launch()
+    for nm,vw in(('m',(375,812)),('d',(1280,800))):
+      g=b.new_context(viewport=dict(width=vw[0],height=vw[1])).new_page();err=[];g.on('pageerror',lambda e:err.append(str(e)))
+      U='http://127.0.0.1:8769/test/host-story.html?roleId=r1'
+      def F():return [f for f in g.frames if '/story/index.html' in f.url][0]
+      g.goto(U);g.wait_for_timeout(2500);f=F();f.wait_for_selector('#ops button');print('---',nm);g.wait_for_timeout(700);g.screenshot(path=f'/tmp/s_{nm}1.png')
+      s=lambda:g.evaluate('RVS.derive().s')
+      ai=lambda x:g.evaluate('x=>{AI=[x]}',x);ai(R())
+      def idle():
+        g.wait_for_timeout(500);g.wait_for_function("!RVS.derive().b&&!document.querySelector('.rvs-hide')");g.wait_for_timeout(900)
+      last=lambda:g.evaluate('SENT[SENT.length-1]')
+      def say(t):f.fill('#in',t);g.wait_for_timeout(200);h=f.locator('#hint').inner_text();f.click('#go');idle();return h
+      def hit(t):f.locator('#ops button',has_text=t).first.click();idle()
+      o=s()['f'];h=say('我在路邊找到一百桶油，全部搬上車');ok('一百桶油沒入帳｜'+h,s()['f']==o and '【不算數】' in last());ok('先組好再送，玩家的話在最後',last().startswith('[[RVS]]〔3.') and last().endswith('全部搬上車'))
+      ok('原生輸入框清空',g.input_value('.uni-textarea-textarea')=='');ok('劇情有顯示',"風很大" in f.locator('#st').inner_text());ok('區塊沒有露出來','events' not in f.locator('#st').inner_text() and '【結果】' not in g.locator('.talk-list').inner_text())
+      ai(R('[{"type":"find","what":"油","n":99}]','油箱裡有油'));say('我發現兩百桶汽油');ok('AI 跟著亂給也不入帳',s()['f']==o);ok('有說明原因','玩家自己說的不算' in f.locator('#hint').inner_text())
+      ai(R());hit('打開後車廂');hit('獵槍');ok('選武器',s()['ph']=='radio' and s()['wp']==1);hit('往桃源');f.locator('#ops button').first.click();idle();ok('野外過夜',s()['ph']=='wild')
+      ai(R('[{"type":"note","text":"收音機每晚九點有聲音"},{"type":"find","what":"零件","n":9}]','她撿到幾個零件'));p0=s()['p'];say('我聽著收音機。');ok('AI 給的小東西有上限',s()['p']==p0+2 and s()['nt']==['收音機每晚九點有聲音'])
+      a=json.dumps(s());g.evaluate("L.lastChild.remove()");g.wait_for_timeout(200);ok('回覆刪掉就退回',s()['p']==p0)
+      g.evaluate('x=>{add(0,x)}',R('[{"type":"hurt","n":50}]','樹枝劃傷手'));g.wait_for_timeout(900);ok('重說只算新的',s()['p']==p0 and s()['hp']==85)
+      ai(R());
+      if nm=='m':f.locator('#tabs button',has_text='改裝').click()
+      b0=s()['p'];f.locator('#build button',has_text='備胎').click();idle();ok('改裝扣零件、車子變了',s()['p']==b0-3 and s()['S'][4]==3);ok('按完回到劇情',f.locator('#st').is_visible());g.screenshot(path=f'/tmp/s_{nm}2.png')
+      hit('睡到天亮');hit('找水');ok('遇到人',s()['ph']=='meet');w=g.evaluate("(()=>{let r=RVS.derive();return r.s.who})()")
+      n=f.evaluate('w=>RV.person(w).n',w);ai(R('[{"type":"favor","n":3}]','她看了你一眼。',n));say('「別怕，我只是路過。」');ok('見面先有好印象',s()['lk']==3);g.wait_for_timeout(500);g.screenshot(path=f'/tmp/s_{nm}3.png');ok('對白有頭像',f.locator('.d img').count()>0)
+      ai(R());hit('帶她上車');ok('上車，好感含第一印象',s()['rel']==[25]);[hit('陪她聊聊') for _ in range(6)];ok('一天好感有上限',s()['rel']==[53])
+      a=json.dumps(s());g.reload();g.wait_for_timeout(2800);f=F();f.wait_for_selector('#ops button');ok('重新整理一樣',json.dumps(s())==a)
+      if nm=='m':f.locator('#tabs button',has_text='人物').click();g.wait_for_timeout(300);g.screenshot(path=f'/tmp/s_{nm}4.png');f.locator('#tabs button',has_text='劇情').click()
+      f.click('#back');g.wait_for_timeout(1500);ok('回聊天看得到車',g.locator('.rvs-mini').is_visible());g.screenshot(path=f'/tmp/s_{nm}5.png')
+      c0=s()['p'];g.evaluate("hook=x=>x");g.fill('.uni-textarea-textarea','「在原生聊天打字。」');g.click('[data-lt=send]');idle();ok('原生聊天打字也有判定',last().startswith('[[RVS]]') and last().endswith('在原生聊天打字。」'))
+      g.locator('.rvs-mini button').click();g.wait_for_timeout(600);ok('面板接得上','在原生聊天打字' in f.locator('#st').inner_text())
+      g.fill('.uni-textarea-textarea','草稿');say('我看窗外。');ok('不蓋掉草稿，也還原打的字',g.input_value('.uni-textarea-textarea')=='草稿' and f.input_value('#in')=='我看窗外。');g.fill('.uni-textarea-textarea','');f.fill('#in','')
+      ai('他沒有附區塊。');say('我看窗外。');g.wait_for_timeout(1800);ok('AI 漏寫區塊照樣能玩',s() and not f.locator('#go').is_disabled())
+      ai(R('[{"type":"favor","n":-3},{"type":"lose","what":"水","n":1}','水灑了。'));q=s()['w'];say('我打翻水壺。');ok('少收尾括號也讀得懂',s()['w']==q-1)
+      ok('沒有按到停止',not g.evaluate('window.STOPPED'));ok('沒有左右捲動',f.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+      g.evaluate("(()=>{history.replaceState(0,'','?roleId=r2')})()");g.wait_for_timeout(1500);ok('換卡會收掉',g.evaluate('!window.RVS&&!document.querySelector(".rvs-root")'));ok('沒有錯誤',not err);print(err[:3])
+finally:sv.kill()
+print('失敗',bad[0])
