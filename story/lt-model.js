@@ -1,4 +1,4 @@
-/* LT 模型切換（宿主端）v1.0
+/* LT 模型切換（宿主端）v1.1：手機版也能用（標題列的模型名稱、橫排廠牌、確認鈕不帶模型名）；線路收在「顯示其他」裡時自動展開
  * 跑在 lunatalk.ai 頁面上，由各面板的載入器載入。替面板讀出平台的模型清單、代點平台自己的模型選單換模型。
  * 不碰登入憑證：清單取自平台頁面自己發出的 modelListV2 回應；換模型是點平台的選單，扣點與權限照平台規則。
  * 用法（載入器）：
@@ -12,14 +12,15 @@
  *   .ms-side-item、.ms-row、.ms-name-col、.ms-opt、.ms-opt-line1、.ms-cta */
 (function () {
   if (window.LTModel) return;
-  var VER = '1.0', raw = null, rawAt = 0, waiters = [], busy = false, opt = { send: function () {}, hide: function () {} }, last = '';
+  var CHIP = '.model-chip,.nav-role-model', NAME = '.model-chip-name,.nav-role-model-text', VER = '1.1', raw = null, rawAt = 0, waiters = [], busy = false, opt = { send: function () {}, hide: function () {} }, last = '';
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   function waitFor(fn, ms) {
     return new Promise(function (res) { var t0 = Date.now(); (function loop() { var v; try { v = fn(); } catch (e) {} if (v) return res(v); if (Date.now() - t0 > ms) return res(null); setTimeout(loop, 120); })(); });
   }
+  function see(q) { return [].slice.call(document.querySelectorAll(q)).filter(function (e) { return e.getClientRects().length; })[0] || null; }
   function onSelect() { return /\/pages\/chat\/modelSelect/.test(location.pathname); }
   function onChat() { return /\/pages\/chat\/chat/.test(location.pathname); }
-  function current() { var el = document.querySelector('.model-chip-name'); return el && onChat() ? (el.textContent || '').trim() : ''; }
+  function current() { var el = see(NAME); return el && onChat() ? (el.textContent || '').trim() : ''; }
 
   /* ---- 收平台自己抓的模型清單（只讀回應內容，不另外發請求） ---- */
   function take(text) {
@@ -51,19 +52,19 @@
   /* ---- 操作平台的選模型頁 ---- */
   async function openSelect() {
     if (onSelect() && document.querySelector('.ms-row')) return true;
-    var chip = document.querySelector('.model-chip'); if (!chip) return false;
+    var chip = see(CHIP); if (!chip) return false;
     chip.click();
     return !!(await waitFor(function () { return onSelect() && document.querySelector('.ms-row'); }, 8000));
   }
   async function backToChat() {
     if (onChat()) return true;
     try { history.back(); } catch (e) {}
-    return !!(await waitFor(function () { return onChat() && document.querySelector('.model-chip-name'); }, 6000));
+    return !!(await waitFor(function () { return onChat() && see(NAME); }, 6000));
   }
-  function famName(r) { var n = r.querySelector('.ms-name-col'); return n ? (n.textContent || '').trim() : ''; }
+  function famName(r) { var n = r.querySelector('.ms-name-col,.ms-name'); return n ? (n.textContent || '').trim() : ''; }
   function sameFam(text, f) { if (text.indexOf(f) !== 0) return false; var rest = text.slice(f.length); return !rest || !/^[A-Za-z0-9.]/.test(rest) && !/^ [A-Za-z0-9]/.test(rest); }
   async function chooseGroup(g) {
-    var tab = [].slice.call(document.querySelectorAll('.ms-side-item')).filter(function (e) { return (e.textContent || '').trim() === g; })[0];
+    var tab = [].slice.call(document.querySelectorAll('.ms-side-item,.ms-fchip')).filter(function (e) { return (e.textContent || '').trim() === g || g === '全部' && (e.textContent || '').trim() === '全部'; })[0];
     if (tab) { tab.click(); await sleep(350); }
     return !!tab;
   }
@@ -87,14 +88,15 @@
       row = await waitFor(function () { return [].slice.call(document.querySelectorAll('.ms-row')).filter(function (r) { return sameFam(famName(r), p.family); })[0]; }, 2500);
     }
     if (!row) { await backToChat(); return { ok: false, err: '平台選單裡找不到「' + p.family + '」' }; }
-    row.click(); await sleep(450);
-    var o = await waitFor(function () { return [].slice.call(document.querySelectorAll('.ms-opt')).filter(function (x) { var l = x.querySelector('.ms-opt-line1'); return l && (l.textContent || '').trim().indexOf(p.line) === 0; })[0]; }, 3000);
+    var it = row.parentElement; if (!(it && it.querySelector('.ms-opt'))) { row.click(); await sleep(450); }
+    var find = function () { return [].slice.call(document.querySelectorAll('.ms-opt')).filter(function (x) { var l = x.querySelector('.ms-opt-line1'); return l && (l.textContent || '').trim().indexOf(p.line) === 0; })[0]; };
+    var o = await waitFor(find, 2500), more = !o && see('.ms-more'); if (more) { more.click(); o = await waitFor(find, 2500); }
     if (!o) { await backToChat(); return { ok: false, err: '找不到線路「' + p.line + '」' }; }
     o.click(); await sleep(400);
     var cta = document.querySelector('.ms-cta');
-    if (!cta || (cta.textContent || '').indexOf(p.family) < 0) { await backToChat(); return { ok: false, err: '平台選單沒有選到這個模型' }; }
+    var ft = document.querySelector('.ms-footer'); if (!cta || ((ft || cta).textContent || '').indexOf(p.family) < 0 && (cta.textContent || '').indexOf(p.family) < 0) { await backToChat(); return { ok: false, err: '平台選單沒有選到這個模型' }; }
     cta.click();
-    var back = await waitFor(function () { return onChat() && document.querySelector('.model-chip-name'); }, 7000);
+    var back = await waitFor(function () { return onChat() && see(NAME); }, 7000);
     if (!back) { await backToChat(); return { ok: false, err: '平台沒有接受切換（可能需要會員，或模型暫時不能用）' }; }
     var cur = await waitFor(function () { var c = current(); return c && c.indexOf(p.family) >= 0 ? c : null; }, 4000);
     cur = cur || current();
@@ -121,7 +123,7 @@
       if (d.t === 'model:cur?') { var c = current() || last; if (c) { last = c; } opt.send({ t: 'model:cur', cur: c }); }
       else if (d.t === 'model:list') run(list, 'model:list');
       else if (d.t === 'model:pick') run(function () { return pick(d); }, 'model:res');
-      else if (d.t === 'model:native') { opt.hide(); var chip = document.querySelector('.model-chip'); if (chip) chip.click(); }
+      else if (d.t === 'model:native') { opt.hide(); var chip = see(CHIP); if (chip) chip.click(); }
     }
   };
 })();

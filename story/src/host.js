@@ -73,7 +73,7 @@ function blkTxtAll(m){var c=bodyEl(m).cloneNode(true);[].forEach.call(c.querySel
 /* ---------- 送出 ---------- */
 var mine='',pass=false,going=false;
 function judge(t){if(gone||roleNow()!==ROLE||typeof t!=='string'||t===mine)return t;sweep();var c=derive();if(!c.s)return t;
- t=t.split('[[').join('「').split(']]').join('」').replace(/[〔〕]/g,'').replace(/【(結果|不算數|更正|寫法|現在|記事|回報|時空列|同車|眼前的人)】/g,'').replace(/```/g,'');
+ t=t.split('[[').join('「').split(']]').join('」').replace(/[〔〕]/g,'').replace(/【(結果|不算數|更正|寫法|現在|要去的地方|記事|回報|時空列|同車|眼前的人)】/g,'').replace(/```/g,'');
  var r=turn(c.s,t,c.ai);return O+'〔'+r.code+'〕〔'+r.chip+'〕〔'+(r.s.nt.join('／')||'無')+'〕\n'+r.brief+'\n'+Z+'\n\n'+t}
 function put(ta,t){Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(ta,t);ta.dispatchEvent(new Event('input',{bubbles:true}))}
 function ship(t,own){var ta=q1('textarea.uni-textarea-textarea'),say=function(x){post({t:'note',s:x,back:own?'':t})};if(!t.trim())return;if(!ta)return say('找不到聊天輸入框，請按「回聊天」看看。');if(going||busy())return say('AI 還在回覆，請稍候。');if(!own&&ta.value.trim()&&ta.value!==mine)return say('原生聊天的輸入框裡有草稿，請先回聊天送出或清掉。');
@@ -81,6 +81,9 @@ function ship(t,own){var ta=q1('textarea.uni-textarea-textarea'),say=function(x)
  going=true;mine=o;ta.classList.add('rvs-hide');put(ta,o);post({t:'busy',on:true});var n=0;
  var end=function(ok){going=false;ta.classList.remove('rvs-hide');last='';if(!ok&&ta.isConnected&&ta.value===o){put(ta,own?t:'');mine='';say('沒有送出去，請再試一次。')}};
  (function go(){setTimeout(function(){if(gone||!ta.isConnected||ta.value!==o)return end(true);if(++n>12)return end(false);if(!busy()&&n%4===1){var b=q1('[data-lt="send"]');if(b){pass=true;try{b.click()}finally{pass=false}}}go()},n?220:130)})()}
+/* 替玩家按平台的「重新生成」，並按下平台的確認。面板會先問過玩家 */
+function redo(){var a=derive().m.a,m=a[a.length-1],no=function(){post({t:'note',s:'找不到「重新生成」，請回聊天操作。'})};if(!m||isUser(m)||a.length<2)return no();if(busy()||going)return post({t:'note',s:'AI 還在回覆，請稍候。'});
+ var b=[].slice.call(m.querySelectorAll('span,uni-text,button')).filter(function(e){return!e.children.length&&/^(重新生成|重[說说])$/.test(e.textContent.trim())}).pop();if(!b)return no();going=true;post({t:'busy',on:true});b.click();var n=0;(function ok(){if(gone)return;var d=[].slice.call(doc.querySelectorAll('.fui-dialog__wrap,.uni-modal')).filter(vis)[0],c=d&&[].slice.call(d.querySelectorAll('*')).filter(function(e){return!e.children.length&&/^(确认|確認|确定|確定)$/.test(e.textContent.trim())}).pop();if(c)c.click();if(c||busy()||++n>15){setTimeout(function(){going=false;last='';if(!c&&!busy())no()},c?1500:0);return}setTimeout(ok,200)})()}
 /* 玩家縮小面板、在原生聊天自己打字：同樣先組好再送 */
 function onTap(e){if(gone||pass||open||roleNow()!==ROLE)return;var b=e.target.closest&&e.target.closest('[data-lt="send"]');if(!b||busy())return;var ta=q1('textarea.uni-textarea-textarea');if(!ta||!ta.value.trim()||ta.value===mine)return;e.preventDefault();e.stopImmediatePropagation();ship(ta.value,true)}
 addEventListener('click',onTap,true);
@@ -89,18 +92,18 @@ var last='';
 function mpage(){return!!(window.LTModel&&LTModel.busyPage())||location.pathname.indexOf('modelSelect')>=0}
 function tick(){if(gone)return;var r=roleNow();if(r&&r!==ROLE){dispose();rearm();return}
  var on=!!r&&location.pathname.indexOf('historySelect')<0;root.hidden=!on;if(!on||mpage())return;watch();settle();sweep();if(window.LTModel)LTModel.tick();
- var c=derive(),items=c.m.a.slice(-40).map(function(m,i,a){if(isUser(m)){var d=tx(m,'.rvs-s');return{r:'u',t:uText(m),h:tx(m,'.rvs-c'),x:!d}}return{r:'a',b:parseMsg(m)}}).filter(function(x){return x.r==='u'?x.t:x.b.length});
+ var c=derive(),items=c.m.a.slice(-40).map(function(m,i,a){if(isUser(m)){var d=tx(m,'.rvs-s');return{r:'u',t:uText(m),h:tx(m,'.rvs-c'),x:!d}}if(m.querySelector('.sys-kind-model-error'))return{r:'a',e:1,b:[{k:'p',t:'（AI 這次沒有寫出內容，可以按「重說」。）'}]};return{r:'a',b:parseMsg(m)}}).filter(function(x){return x.r==='u'?x.t:x.b.length});
  var o={t:'state',s:c.s,got:c.got||[],no:c.no||[],noEv:c.noEv,missed:c.missed,busy:c.b||going,items:items},k=JSON.stringify(o);if(k===last)return;last=k;if(ready)post(o);
  if(c.s){cap.textContent=line(c.s).replace(/｜/g,' ')+'　油'+c.s.f+' 水'+c.s.w+' 食'+c.s.e;if(car)try{car.contentWindow.postMessage(view(c.s),OR)}catch(e){}}}
 function onMsg(e){var d=e.data;if(!d||e.origin!==OR)return;if(car&&e.source===car.contentWindow&&d.rvc===1){last='';return}if(e.source!==frame.contentWindow)return;
  if(typeof d.t==='string'&&d.t.indexOf('model:')===0){if(window.LTModel)LTModel.handle(d);else post({t:d.t==='model:pick'?'model:res':d.t,ok:false,err:'模型切換還沒載入，請稍後再試'});return}
- if(d.rvs!==1)return;if(d.t==='hello'){ready=true;clearTimeout(failT);fail.hidden=true;last='';tick();if(window.LTModel)setTimeout(function(){LTModel.handle({t:'model:cur?'})},600)}else if(d.t==='say')ship(String(d.text||''));else if(d.t==='min')setOpen(false)}
+ if(d.rvs!==1)return;if(d.t==='hello'){ready=true;clearTimeout(failT);fail.hidden=true;last='';tick();if(window.LTModel)setTimeout(function(){LTModel.handle({t:'model:cur?'})},600)}else if(d.t==='say')ship(String(d.text||''));else if(d.t==='redo')redo();else if(d.t==='min')setOpen(false)}
 addEventListener('message',onMsg);
 function dispose(){if(gone)return;gone=true;clearInterval(timer);clearTimeout(failT);eye.disconnect();removeEventListener('message',onMsg);removeEventListener('click',onTap,true);root.remove();css.remove();delete window.RVS}
 /* 站內換卡：新卡的啟動碼可能在舊載入器還在時就跑過了，補跑一次 */
 function rearm(){var n=0,t=setInterval(function(){if(++n>40){clearInterval(t);return}var a=[].slice.call(doc.querySelectorAll('img[onerror*="_LOADER"],img[onerror*="_MODE"]')).filter(function(i){return i.parentElement&&vis(i.parentElement)&&i.getAttribute('onerror').indexOf('RVS_LOADER')<0});if(!a.length)return;clearInterval(t);var i=a[a.length-1],h=i.getAttribute('onerror');i.removeAttribute('onerror');i.setAttribute('onerror',h);i.src='data:,'+Date.now()},500)}
 window.RVS={ver:'1.0',dispose:dispose,derive:derive,judge:judge,open:setOpen};
 doc.body.appendChild(root);load();setOpen(true);
-(function(){function at(){LTModel.attach({send:post,hide:function(){setOpen(false)}})}if(window.LTModel)return at();var s=el('script');s.src=BASE+'story/lt-model.js?v=1';s.onload=function(){if(!gone)at()};doc.head.appendChild(s)})();
+(function(){function at(){LTModel.attach({send:post,hide:function(){setOpen(false)}})}if(window.LTModel)return at();var s=el('script');s.src=BASE+'story/lt-model.js?v=2';s.onload=function(){if(!gone)at()};doc.head.appendChild(s)})();
 var tries=0;(function hook(){if(gone)return;var L=window.luna;if(L&&typeof L.beforeSend==='function')L.beforeSend(function(t){try{return judge(t)}catch(e){return t}});else if(++tries<60)setTimeout(hook,500)})();
 timer=setInterval(function(){try{tick()}catch(e){if(window.RVS)window.RVS.err=e.message}},600);

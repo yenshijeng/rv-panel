@@ -11,20 +11,21 @@ $('tabs').onclick=function(e){var b=e.target.closest('button');if(b){tab(b.datas
 /* ---------- 劇情 ---------- */
 function who(n){for(var i=0;i<10;i++){var p=RV.person(i);if(p&&(p.n===n||n.length>1&&p.n.indexOf(n)>=0))return p}return null}
 function face(p,n){var f=who(n),e;if(f&&ART[f.k+'_f']){e=mk(p,'img');e.src=ART[f.k+'_f'];e.alt=''}else mk(p,'i',n.slice(0,1))}
-function end(){var b=$('st');b.scrollTop=b.scrollHeight}
+function end(){var b=$('st'),u=b.querySelectorAll('.u'),z=u[u.length-1];if(!z){b.scrollTop=0;return}b.scrollTop=z.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-10}
+var away=false;$('st').addEventListener('wheel',function(){away=true},{passive:true});$('st').addEventListener('touchmove',function(){away=true},{passive:true});
 var sig='';
-function stream(force){var b=$('st'),near=b.scrollHeight-b.scrollTop-b.clientHeight<140,L=D.items.slice(),lu=L.filter(function(x){return x.r==='u'}).pop(),wait=busy&&sent&&!(lu&&lu.t===sent);if(wait)L.push({r:'u',t:sent,w:1});
+function stream(force){var b=$('st'),keep=b.scrollTop,L=D.items.slice(),lu=L.filter(function(x){return x.r==='u'}).pop(),wait=busy&&sent&&!(lu&&lu.t===sent);if(wait)L.push({r:'u',t:sent,w:1});
  var k=JSON.stringify([L,busy,D.got,D.no]);if(k===sig&&!force)return;sig=k;b.textContent='';
  L.forEach(function(x,i){if(x.r==='u'){var u=mk(b,'div',null,'u');mk(u,'div',x.t);if(x.h&&x.h!=='物資沒有變化')mk(u,'small',x.h);else if(x.x&&!x.w)mk(u,'small','這一句沒有生效','x');return}
   var a=mk(b,'div',null,'a');x.b.forEach(function(p){if(p.k==='st')mk(a,'div',p.t,'t');else if(p.k==='d'){var m=/^[【〔［\[〖]\s*([^】〕］\]〗]{1,12})\s*[】〕］\]〗]\s*([\s\S]*)$/.exec(p.t);if(!m){mk(a,'p',p.t);return}var d=mk(a,'div',null,'d');face(d,m[1]);var s=mk(d,'div');mk(s,'b',m[1]);s.appendChild(document.createTextNode(m[2]))}else if(p.k==='p'||p.k==='col')mk(a,'p',p.t)});
-  if(i===L.length-1&&!busy){if(D.got&&D.got.length)mk(a,'div',D.got.join('　'),'got')}});
- if(busy)mk(b,'p','…','none');if(near||force)end()}
+  if(i===L.length-1&&!busy){if(D.got&&D.got.length)mk(a,'div',D.got.join('　'),'got');if(i>0){var rd=mk(a,'button','重說','redo');rd.onclick=function(){if(rd.dataset.ok){rd.disabled=true;busy=true;post({t:'redo'});ops();hint();return}rd.dataset.ok=1;rd.textContent='確定要換掉這則回覆？再按一次';setTimeout(function(){if(rd.isConnected&&!rd.disabled){delete rd.dataset.ok;rd.textContent='重說'}},5000)}}}});
+ if(busy)mk(b,'p','…','none');if(force)away=false;if(away)b.scrollTop=keep;else end()}
 /* ---------- 選項 ---------- */
 function ops(){var o=$('ops');o.textContent='';$('go').disabled=busy||!S;if(!S)return;
  RV.opts(S).forEach(function(x){var b=mk(o,'button',x[0]);if(x[2])mk(b,'small',x[2]);b.disabled=busy;b.onclick=function(){say(x[1])}});
  var z=D.items[D.items.length-1];if(z&&z.r==='a'&&!busy)z.b.filter(function(p){return p.k==='btn'}).slice(0,3).forEach(function(p){var b=mk(o,'button',p.t.replace(/^\s*\d+[.、．]\s*/,''),'ai');b.onclick=function(){say(p.s)}});
  if(S.ph==='end')tip('第一站試玩到這裡。想說什麼還是可以繼續聊。')}
-function hint(){var v=$('in').value;if(note)return tip(note,1);if(busy)return tip('等回覆寫完……'+(Date.now()-sentAt>45000&&sentAt?'（有點久，可以回聊天看看）':''));if(!S)return tip('正在讀取進度……');if(v.trim())return tip(RV.preview(S,v));if(D.missed)return tip('上一句沒有附上判定，物資和進度都沒有變，可以再說一次。',1);if(D.no&&D.no.length)return tip('沒有入帳：'+D.no.join('、'));tip(S.ph==='end'?'第一站試玩到這裡。想說什麼還是可以繼續聊。':'')}
+var busyAt=0;function hint(){var v=$('in').value;if(!busy)busyAt=0;else if(!busyAt)busyAt=Date.now();if(note)return tip(note,1);if(busy)return tip('等回覆寫完……'+(busyAt&&Date.now()-busyAt>45000?'（有點久，可以回聊天看看）':''));if(!S)return tip('正在讀取進度……');if(v.trim())return tip(RV.preview(S,v));if(D.missed)return tip('上一句沒有附上判定，物資和進度都沒有變，可以再說一次。',1);if(D.no&&D.no.length)return tip('沒有入帳：'+D.no.join('、'));tip(S.ph==='end'?'第一站試玩到這裡。想說什麼還是可以繼續聊。':'')}
 /* ---------- 兩側 ---------- */
 var IC={f:'油',w:'水',e:'食物',p:'零件',m:'藥',hp:'體力',car:'車況'};
 function side(){var s=S;$('when').textContent=RV.line(s);var r=$('res');r.textContent='';Object.keys(IC).forEach(function(k){var n=(s.crew.length+1)*3,x=mk(r,'span',IC[k],s[k]<({f:20,w:n,e:n,p:0,m:0,hp:40,car:40})[k]?'lo':'');mk(x,'b',s[k])});if(s.wp&1){var x=mk(r,'span','子彈');mk(x,'b',s.am)}

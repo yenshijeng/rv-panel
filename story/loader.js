@@ -13,7 +13,7 @@ const PRT=[['roof',1,'太陽能板',5,'車頂'],['roof',2,'瞭望台',8,'車頂'
 const SL=['roof','front','body','tire','rear'],PK=Object.keys(PLC);
 let CH=[],LV={};
 const setData=(c,l)=>{CH=c;LV=l};
-const fresh=()=>({ph:'exit',day:1,stop:0,dst:0,f:70,w:16,e:16,p:4,m:2,hp:100,car:100,am:0,wp:0,S:[0,0,0,0,0],pl:0,left:0,who:-1,seen:0,crew:[],rel:[],r:(Date.now()^Math.random()*1e9)>>>0,first:0,rt:[0,1],told:0,fv:0,fd:2,lk:0,bad:0,nt:[]});
+const fresh=()=>({ph:'exit',day:1,stop:0,dst:0,f:70,w:16,e:16,p:4,m:2,hp:100,car:100,am:0,wp:0,S:[0,0,0,0,0],pl:0,left:0,who:-1,seen:0,crew:[],rel:[],r:(Date.now()^Math.random()*1e9)>>>0,first:0,rt:[0,1],told:0,fv:0,fd:2,lk:4,bad:0,nt:[]});
 const PH=['exit','trunk','radio','route','wild','stn','meet','camp','end'];
 /* ---------- 存檔碼：最後一段是檢查碼，被改過就不採用 ---------- */
 const sum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
@@ -57,7 +57,7 @@ function read(s,t){G=s;const o=opts(s).findIndex(x=>x[1]==t.trim()),r={o,res:'',
   if(/(已經|早就|自動|自己|乖乖|立刻|馬上|開心地?|突然).{0,6}(上了?車|跟我走|答應|同意|愛上|脫)|(她|妳|他們).{0,4}(答應|同意|愛上)(了|我)/.test(t)&&!q)c.push('her');
   if(/(系統|金手指|超能力|異能|瞬移|無限|召喚|變出|其實我(有|是|會))/.test(t))c.push('power');r.claim=c.join('+')}
  const ins=parts(s).find(x=>t.includes(x.n)&&/裝|換上/.test(t));if(ins){r.a='ins';r.ins=ins;return r}
- if(/修(車|理|好)|補胎/.test(t)){r.a='fix';return r}
+ if(!r.claim&&/修.{0,5}(車|引擎|輪|胎|底盤|水箱|煞車)|(車|引擎|輪|胎|底盤|水箱|煞車).{0,6}修(好|理|一)|補胎/.test(t.replace(/[「『“"][^」』”"]*[」』”"]?/g,''))){r.a='fix';return r}
  if(/吃藥|包紮|用藥|敷藥|上藥/.test(t)){r.a='heal';return r}
  const bare=t.replace(/[「『“"][^」』”"]*[」』”"]?/g,'');const gv=RES.find(x=>x[1].test(bare));
  if(!r.claim&&gv&&GIVE.test(bare)&&!/[？?]|不(給|送|分)|沒/.test(bare)&&(s.ph=='meet'||s.crew.length)){r.a='give';r.res=gv[0];return r}
@@ -75,7 +75,7 @@ function read(s,t){G=s;const o=opts(s).findIndex(x=>x[1]==t.trim()),r={o,res:'',
  default:r.a='free'}
  return r}
 /* 打字時給玩家看的一行 */
-function preview(s,t){if(!t.trim()||s.ph=='end')return'';const r=read(JSON.parse(JSON.stringify(s)),t),c=s.who>=0?CH[s.who].n:'她';const A={ins:()=>r.ins.on?'已經裝了':r.ins.ok?`裝上${r.ins.n}，零件 −${r.ins.cost}`:'現在裝不了',fix:()=>s.p>=2?'修車，零件 −2':'零件不夠修車',give:()=>'把'+NM[r.res]+'分給'+(s.ph=='meet'?c:CH[s.crew[0]].n),heal:()=>s.m?'用藥，藥 −1':'沒有藥了',trunk:()=>'打開後車廂',back:()=>'走回隧道',look:()=>'看看四周',pick:()=>'帶上'+WPN[r.i],dest:()=>'往'+DST[r.i],go:()=>'開車出發',sleep:()=>'睡到天亮，前往下一站',seek:()=>`去找${NM[r.res||'e']}，找到多少看運氣（今天還能找 ${s.left} 次）`,late:()=>'結束今天的搜索',join:()=>`讓${c}上車`,help:()=>`幫${c}一把，不同行`,leave:()=>'不帶她，離開',force:()=>'她不會照做',dark:()=>'現在不是找東西的時候',love:()=>{const i=0,k=s.crew[i];return k!=null&&s.rel[i]>=LV[CH[k].k].th?'親密':'她還沒有準備好'},near:()=>'靠近她',chat:()=>'聊天',night:()=>'睡到天亮'};
+function preview(s,t){if(!t.trim()||s.ph=='end')return'';const r=read(JSON.parse(JSON.stringify(s)),t),c=s.who>=0?CH[s.who].n:'她';const A={ins:()=>r.ins.on?'已經裝了':r.ins.ok?`裝上${r.ins.n}，零件 −${r.ins.cost}`:'現在裝不了',fix:()=>s.car>=100?'車況很好，不用修':s.p>=2?'修車，零件 −2':'零件不夠修車',give:()=>'把'+NM[r.res]+'分給'+(s.ph=='meet'?c:CH[s.crew[0]].n),heal:()=>s.m?'用藥，藥 −1':'沒有藥了',trunk:()=>'打開後車廂',back:()=>'走回隧道',look:()=>'看看四周',pick:()=>'帶上'+WPN[r.i],dest:()=>'往'+DST[r.i],go:()=>'開車出發',sleep:()=>'睡到天亮，前往下一站',seek:()=>`去找${NM[r.res||'e']}，找到多少看運氣（今天還能找 ${s.left} 次）`,late:()=>'結束今天的搜索',join:()=>s.lk<=0?`${c}現在不放心你，不會上車`:`讓${c}上車`,help:()=>`幫${c}一把，不同行`,leave:()=>'不帶她，離開',force:()=>'她不會照做',dark:()=>'現在不是找東西的時候',love:()=>{const i=0,k=s.crew[i];return k!=null&&s.rel[i]>=LV[CH[k].k].th?'親密':'她還沒有準備好'},near:()=>'靠近她',chat:()=>'聊天',night:()=>'睡到天亮'};
  return(r.claim.includes('her')?'她的反應由她自己決定。':'')+(r.claim.includes('power')?'這裡沒有這種能力。':r.claim.includes('skip')?'時間不能直接跳過。':r.claim.includes('got')&&r.a!='seek'?'說了不算數，要真的去找才會有。':'')+(A[r.a]?'會當成：'+A[r.a]():r.claim?'':'自由行動，不影響物資')}
 /* ---------- 一回合 ---------- */
 /* 好感一天最多加 4 次，免得一直聊就滿 */
@@ -84,7 +84,7 @@ function turn(s0,raw,lastAI){G=JSON.parse(JSON.stringify(s0));chip=[];did=[];con
  const D=x=>did.push(x);
  switch(r.a){
  case'ins':if(r.ins.on)D(`${r.ins.n}本來就裝在車上了。`);else if(!r.ins.ok)D(`零件不夠，${r.ins.n}現在裝不起來，只能先放著。`);else{const x=PRT.find(y=>y[2]==r.ins.n);G.S[SL.indexOf(x[0])]=x[1];add('p',-x[3]);chip.unshift('裝上'+x[2]);D(`主角花了一點時間，把${x[2]}裝到${x[4]}上，裝好了，看得出車子變了樣。`)}break;
- case'fix':if(G.p<2)D('零件不夠，車子修不了。');else{add('p',-2);add('car',12);D('主角把車子修好了一些。')}break;
+ case'fix':if(G.car>=100)D('車子現在好好的，沒有需要修的地方，零件沒有用掉。');else if(G.p<2)D('零件不夠，車子修不了。');else{add('p',-2);add('car',12);D('主角把車子修好了一些。')}break;
  case'heal':if(!G.m)D('藥箱是空的，沒有藥可以用。');else{add('m',-1);add('hp',20);D('主角用了一份藥，好多了。')}break;
  case'give':{const k=r.res,n=G.ph=='meet'?c.n:CH[G.crew[0]].n,v=k=='am'?0:-add(k,-(k=='f'?4:1));if(!v){D(`主角翻了翻，沒有多的${NM[k]}可以給。`);break}if(G.ph=='meet'){G.lk=Math.min(12,G.lk+3);chip.push('她對你有點好印象')}else like(3);D(`主角把一點${NM[k]}分給${n}，她收下了。照她的個性演出反應。人都還在原地。`);break}
  case'look':G.first|=1;D('路上一台會動的車都沒有。柏油裂開，縫裡長出草。路邊停著一台公車，車窗貼著褪色的公告：全面撤離。日期是三年前，可是主角記得三年前什麼事也沒有發生。導航顯示「找不到道路」。');break;
@@ -99,14 +99,14 @@ function turn(s0,raw,lastAI){G=JSON.parse(JSON.stringify(s0));chip=[];did=[];con
   if(!G.seen){G.seen=1;G.ph='meet';const fr=CH.map((x,i)=>i).filter(i=>CH[i].bg==PK[G.pl]),al=fr.length&&rnd()<.75?fr:CH.map((x,i)=>i);G.who=al[Math.floor(rnd()*al.length)];chip.push('路上有人');D(`正要回車上時，他遇到一個女人：${P1().n}。${P1().sit}她開口說：「${P1().line}」`);if(P1().k=='smuggler'&&PK[G.pl]=='gas')D('主角拿到的油是從報廢的車裡抽的，不是她的那些。');stay=`停在${P1().n}說完那句話、等他回應的時候。`}
   else if(G.left<=0){G.ph='camp';passDay();D('天色暗了，今天不能再找了，車子停在原地過夜。')}break}
  case'late':G.ph='camp';passDay();D('主角決定今天到此為止，車子停在原地過夜。');break;
- case'join':G.crew.push(G.who);G.rel.push(22+G.lk);if(c.k=='hunter')add('e',8);G.ph='camp';passDay();chip.push(c.n+'上車');D(`${c.n}答應同行，把行李搬上車，挑了一個位置。兩個人都還有點生疏。天色暗了，車子停在原地過夜。`);break;
+ case'join':if(G.lk<=0){D(`${c.n}沒有上車。主角剛才的舉動讓她不放心，她站在原地，要先看他怎麼做。`);chip.push('她還不放心');break}G.crew.push(G.who);G.rel.push(18+G.lk);if(c.k=='hunter')add('e',8);G.ph='camp';passDay();chip.push(c.n+'上車');D(`${c.n}答應同行，把行李搬上車，挑了一個位置。兩個人都還有點生疏。天色暗了，車子停在原地過夜。`);break;
  case'help':G.ph='camp';add(['f','w','e','p'][Math.floor(rnd()*4)],6+rnd()*4);passDay();chip.push('各走各的');D(`主角幫了${c.n}一把。她道了謝，留下一點東西當謝禮，然後往另一個方向走了，沒有上車。天色暗了，主角自己過夜。`);break;
  case'leave':G.ph='camp';passDay();D(`主角沒有帶${c.n}走，把車開到遠一點的地方。後照鏡裡，她一直站在原地。天色暗了，主角自己過夜。`);break;
- case'force':if(!c&&!G.crew.length){D('這裡只有主角一個人，沒有別人。');break}D(G.ph=='meet'?`${c.n}馬上退開，拉開距離，手已經放在能防身的東西上。主角沒有得逞，她沒有受傷，也沒有上車。`:`她推開主角，語氣冷下來。什麼都沒有發生。`);if(G.crew.length){G.rel[0]=Math.max(0,G.rel[0]-12);chip.push('好感 −12')}if(/開槍|射/.test(t)&&hasW(0)&&G.am){add('am',-1);D('他開了一槍，沒有打中人。')}break;
+ case'force':if(!c&&!G.crew.length){D('這裡只有主角一個人，沒有別人。');break}D(G.ph=='meet'?`${c.n}馬上退開，拉開距離，手已經放在能防身的東西上。主角沒有得逞，她沒有受傷，也沒有上車。`:`她推開主角，語氣冷下來。什麼都沒有發生。`);if(G.ph=='meet'){G.lk=0;chip.push('她起了戒心')}else if(G.crew.length){G.rel[0]=Math.max(0,G.rel[0]-12);chip.push('好感 −12')}if(/開槍|射/.test(t)&&hasW(0)&&G.am){add('am',-1);D('他開了一槍，沒有打中人。')}break;
  case'dark':D('現在不是找東西的時候，主角沒有找到任何物資。');break;
  case'chat':if(like(7))D(`${CH[G.crew[0]].n}願意聊。兩個人比剛才熟了一點。`);else D(`${CH[G.crew[0]].n}還是陪他聊，但今天說得夠多了，關係沒有再往前。`);break;
  case'near':like(4);D(`${CH[G.crew[0]].n}沒有躲開，讓他坐在旁邊。只到這裡為止。`);break;
- case'love':{const k=G.crew[0];if(k==null&&!c){D('這裡只有主角一個人，沒有別人。');break}if(k==null){D(`${c.n}和他才剛見面，她擋開了，講話很直接。什麼都沒有發生。`);break}const L=LV[CH[k].k];if(G.rel[0]<L.th){G.rel[0]=Math.max(0,G.rel[0]-2);chip.push('好感 −2');D(`太快了。${CH[k].n}還沒有準備好，照她的個性把他擋下來，但沒有真的生氣。只到這裡為止。`)}else{like(12);D(`${CH[k].n}也想要，沒有拒絕。這是親密場景，兩個人都清醒、都願意。照她的習慣：${CH[k].love}`);mood='親密場景可以直接具體地寫，一次只推進一小段。'}break}
+ case'love':{const k=G.crew[0];if(k==null&&!c){D('這裡只有主角一個人，沒有別人。');break}if(k==null){D(`${c.n}和他才剛見面，她擋開了，講話很直接。什麼都沒有發生。`);G.lk=Math.max(0,G.lk-4);chip.push('她起了戒心');break}const L=LV[CH[k].k];if(G.rel[0]<L.th){G.rel[0]=Math.max(0,G.rel[0]-2);chip.push('好感 −2');D(`太快了。${CH[k].n}還沒有準備好，照她的個性把他擋下來，但沒有真的生氣。只到這裡為止。`)}else{like(12);D(`${CH[k].n}也想要，沒有拒絕。這是親密場景，兩個人都清醒、都願意。照她的習慣：${CH[k].love}`);mood='親密場景可以直接具體地寫，一次只推進一小段。'}break}
  case'night':G.ph='end';add('hp',4);passDay();D(`一夜平安。天亮了，${G.crew.length?CH[G.crew[0]].n+'已經醒了，在看外面的路。':'路還很長。'}`);break;
  default:did.push(G.ph=='end'?'日常片段，照玩家說的演。':r.claim?'這一句不改變任何事情：沒有得到東西，沒有新的人出現。':'他做得到就照做，演出環境和人的反應。沒有憑空多出物資，沒有新的人出現。他送出或用掉了什麼、她對他的看法變了，用 rvs 回報。')}
  if(r.claim.includes('got')&&!(r.a=='seek'))no.push('玩家說自己拿到了東西，那是他以為的。演成看錯、空的、壞的或帶不走，挑一個合理的，一句話帶過。');
@@ -126,7 +126,7 @@ const KEY={油:'f',水:'w',食物:'e',食:'e',零件:'p',藥:'m',f:'f',w:'w',e:'
 const clean=t=>String(t&&typeof t=='object'?t.name||t.text||'':t==null?'':t).replace(/[〔〕【】\[\]<>|｜／"'`\s]/g,'').slice(0,24);
 function audit(s0,events,text,chipIn){G=JSON.parse(JSON.stringify(s0));G.nt=G.nt||[];const ok=[],no=[],had=k=>new RegExp(NM[k]+' [+−]').test(chipIn||''),seen={};let finds=0;
  (Array.isArray(events)?events:[]).slice(0,8).forEach(e=>{if(!e||typeof e!='object')return;const t=String(e.type||''),n=Math.trunc(Number(e.n))||0,k=KEY[clean(e.what)],rej=w=>no.push(w);
- if(t=='favor'){if(seen.favor++)return;seen.favor=1;if(!n)return;if(/好感|好印象/.test(chipIn||''))return;const v=Math.max(-6,Math.min(4,n));
+ if(t=='favor'){if(seen.favor++)return;seen.favor=1;if(!n)return;if(/好感|好印象|戒心/.test(chipIn||''))return;const v=Math.max(-6,Math.min(4,n));
   if(G.crew.length){if(v>0&&G.fv>=4)return rej('今天好感已經加滿');if(v>0)G.fv++;const b=G.rel[0];G.rel[0]=Math.max(0,Math.min(100,b+v));if(G.rel[0]!=b)ok.push('好感 '+(v>0?'+':'−')+Math.abs(G.rel[0]-b))}
   else if(G.ph=='meet'){const b=G.lk;G.lk=Math.max(0,Math.min(12,b+v));if(G.lk!=b)ok.push(v>0?'她對你有點好印象':'她起了戒心')}}
  else if(t=='find'){if(!k)return rej('不認得的東西');if(n<1)return;if(G.bad)return rej('玩家自己說的不算');if(!['wild','stn','meet','camp'].includes(G.ph))return rej('這裡沒有東西可以拿');if(had(k))return;if(G.fd<=0||finds)return rej('這一站零星的東西已經拿完');
@@ -144,6 +144,7 @@ const person=i=>CH[i];
 function brief(res,no,slip,mood,stay){const s=G,cr=s.crew.map((k,i)=>{const c=CH[k];return`${c.n}，女，${c.a} 歲，${c.j}。外型：${c.look}。個性：${c.ch}和主角的關係：${s.rel[i]<20?'陌生':s.rel[i]<40?'剛開始熟':s.rel[i]<60?'信任':s.rel[i]<80?'曖昧':'戀人'}。`}),c=P1(),o=[];
  o.push(`【現在】第 ${s.day} 天，${when(s)}，${at(s)}。油${lv('f',15,35)}，水${lv('w',4,9)}，食物${lv('e',4,9)}${s.car<50?'，車子有破損':''}${s.hp<40?'，主角受傷了':''}。車內牆上：${WPN.filter((_,i)=>s.wp>>i&1).join('、')||'空的'}。`);
  if(s.ph=='meet'&&c)o.push(`【眼前的人】${c.n}，女，${c.a} 歲，${c.j}，剛認識。外型：${c.look}。個性：${c.ch}`);
+ if(s.wp)o.push(`【要去的地方】${s.ph=='radio'?'還沒決定':DST[s.dst]}。路還很長，目前只到${at(s)}。`);
  o.push('【同車】'+(cr.join('\n')||'只有主角一個人。'));
  if(s.nt.length)o.push('【記事】'+s.nt.join('；')+'。需要時自然帶到，不必每次提。');
  o.push('【結果】'+res);
@@ -244,7 +245,7 @@ function blkTxtAll(m){var c=bodyEl(m).cloneNode(true);[].forEach.call(c.querySel
 /* ---------- 送出 ---------- */
 var mine='',pass=false,going=false;
 function judge(t){if(gone||roleNow()!==ROLE||typeof t!=='string'||t===mine)return t;sweep();var c=derive();if(!c.s)return t;
- t=t.split('[[').join('「').split(']]').join('」').replace(/[〔〕]/g,'').replace(/【(結果|不算數|更正|寫法|現在|記事|回報|時空列|同車|眼前的人)】/g,'').replace(/```/g,'');
+ t=t.split('[[').join('「').split(']]').join('」').replace(/[〔〕]/g,'').replace(/【(結果|不算數|更正|寫法|現在|要去的地方|記事|回報|時空列|同車|眼前的人)】/g,'').replace(/```/g,'');
  var r=turn(c.s,t,c.ai);return O+'〔'+r.code+'〕〔'+r.chip+'〕〔'+(r.s.nt.join('／')||'無')+'〕\n'+r.brief+'\n'+Z+'\n\n'+t}
 function put(ta,t){Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(ta,t);ta.dispatchEvent(new Event('input',{bubbles:true}))}
 function ship(t,own){var ta=q1('textarea.uni-textarea-textarea'),say=function(x){post({t:'note',s:x,back:own?'':t})};if(!t.trim())return;if(!ta)return say('找不到聊天輸入框，請按「回聊天」看看。');if(going||busy())return say('AI 還在回覆，請稍候。');if(!own&&ta.value.trim()&&ta.value!==mine)return say('原生聊天的輸入框裡有草稿，請先回聊天送出或清掉。');
@@ -252,6 +253,9 @@ function ship(t,own){var ta=q1('textarea.uni-textarea-textarea'),say=function(x)
  going=true;mine=o;ta.classList.add('rvs-hide');put(ta,o);post({t:'busy',on:true});var n=0;
  var end=function(ok){going=false;ta.classList.remove('rvs-hide');last='';if(!ok&&ta.isConnected&&ta.value===o){put(ta,own?t:'');mine='';say('沒有送出去，請再試一次。')}};
  (function go(){setTimeout(function(){if(gone||!ta.isConnected||ta.value!==o)return end(true);if(++n>12)return end(false);if(!busy()&&n%4===1){var b=q1('[data-lt="send"]');if(b){pass=true;try{b.click()}finally{pass=false}}}go()},n?220:130)})()}
+/* 替玩家按平台的「重新生成」，並按下平台的確認。面板會先問過玩家 */
+function redo(){var a=derive().m.a,m=a[a.length-1],no=function(){post({t:'note',s:'找不到「重新生成」，請回聊天操作。'})};if(!m||isUser(m)||a.length<2)return no();if(busy()||going)return post({t:'note',s:'AI 還在回覆，請稍候。'});
+ var b=[].slice.call(m.querySelectorAll('span,uni-text,button')).filter(function(e){return!e.children.length&&/^(重新生成|重[說说])$/.test(e.textContent.trim())}).pop();if(!b)return no();going=true;post({t:'busy',on:true});b.click();var n=0;(function ok(){if(gone)return;var d=[].slice.call(doc.querySelectorAll('.fui-dialog__wrap,.uni-modal')).filter(vis)[0],c=d&&[].slice.call(d.querySelectorAll('*')).filter(function(e){return!e.children.length&&/^(确认|確認|确定|確定)$/.test(e.textContent.trim())}).pop();if(c)c.click();if(c||busy()||++n>15){setTimeout(function(){going=false;last='';if(!c&&!busy())no()},c?1500:0);return}setTimeout(ok,200)})()}
 /* 玩家縮小面板、在原生聊天自己打字：同樣先組好再送 */
 function onTap(e){if(gone||pass||open||roleNow()!==ROLE)return;var b=e.target.closest&&e.target.closest('[data-lt="send"]');if(!b||busy())return;var ta=q1('textarea.uni-textarea-textarea');if(!ta||!ta.value.trim()||ta.value===mine)return;e.preventDefault();e.stopImmediatePropagation();ship(ta.value,true)}
 addEventListener('click',onTap,true);
@@ -260,19 +264,19 @@ var last='';
 function mpage(){return!!(window.LTModel&&LTModel.busyPage())||location.pathname.indexOf('modelSelect')>=0}
 function tick(){if(gone)return;var r=roleNow();if(r&&r!==ROLE){dispose();rearm();return}
  var on=!!r&&location.pathname.indexOf('historySelect')<0;root.hidden=!on;if(!on||mpage())return;watch();settle();sweep();if(window.LTModel)LTModel.tick();
- var c=derive(),items=c.m.a.slice(-40).map(function(m,i,a){if(isUser(m)){var d=tx(m,'.rvs-s');return{r:'u',t:uText(m),h:tx(m,'.rvs-c'),x:!d}}return{r:'a',b:parseMsg(m)}}).filter(function(x){return x.r==='u'?x.t:x.b.length});
+ var c=derive(),items=c.m.a.slice(-40).map(function(m,i,a){if(isUser(m)){var d=tx(m,'.rvs-s');return{r:'u',t:uText(m),h:tx(m,'.rvs-c'),x:!d}}if(m.querySelector('.sys-kind-model-error'))return{r:'a',e:1,b:[{k:'p',t:'（AI 這次沒有寫出內容，可以按「重說」。）'}]};return{r:'a',b:parseMsg(m)}}).filter(function(x){return x.r==='u'?x.t:x.b.length});
  var o={t:'state',s:c.s,got:c.got||[],no:c.no||[],noEv:c.noEv,missed:c.missed,busy:c.b||going,items:items},k=JSON.stringify(o);if(k===last)return;last=k;if(ready)post(o);
  if(c.s){cap.textContent=line(c.s).replace(/｜/g,' ')+'　油'+c.s.f+' 水'+c.s.w+' 食'+c.s.e;if(car)try{car.contentWindow.postMessage(view(c.s),OR)}catch(e){}}}
 function onMsg(e){var d=e.data;if(!d||e.origin!==OR)return;if(car&&e.source===car.contentWindow&&d.rvc===1){last='';return}if(e.source!==frame.contentWindow)return;
  if(typeof d.t==='string'&&d.t.indexOf('model:')===0){if(window.LTModel)LTModel.handle(d);else post({t:d.t==='model:pick'?'model:res':d.t,ok:false,err:'模型切換還沒載入，請稍後再試'});return}
- if(d.rvs!==1)return;if(d.t==='hello'){ready=true;clearTimeout(failT);fail.hidden=true;last='';tick();if(window.LTModel)setTimeout(function(){LTModel.handle({t:'model:cur?'})},600)}else if(d.t==='say')ship(String(d.text||''));else if(d.t==='min')setOpen(false)}
+ if(d.rvs!==1)return;if(d.t==='hello'){ready=true;clearTimeout(failT);fail.hidden=true;last='';tick();if(window.LTModel)setTimeout(function(){LTModel.handle({t:'model:cur?'})},600)}else if(d.t==='say')ship(String(d.text||''));else if(d.t==='redo')redo();else if(d.t==='min')setOpen(false)}
 addEventListener('message',onMsg);
 function dispose(){if(gone)return;gone=true;clearInterval(timer);clearTimeout(failT);eye.disconnect();removeEventListener('message',onMsg);removeEventListener('click',onTap,true);root.remove();css.remove();delete window.RVS}
 /* 站內換卡：新卡的啟動碼可能在舊載入器還在時就跑過了，補跑一次 */
 function rearm(){var n=0,t=setInterval(function(){if(++n>40){clearInterval(t);return}var a=[].slice.call(doc.querySelectorAll('img[onerror*="_LOADER"],img[onerror*="_MODE"]')).filter(function(i){return i.parentElement&&vis(i.parentElement)&&i.getAttribute('onerror').indexOf('RVS_LOADER')<0});if(!a.length)return;clearInterval(t);var i=a[a.length-1],h=i.getAttribute('onerror');i.removeAttribute('onerror');i.setAttribute('onerror',h);i.src='data:,'+Date.now()},500)}
 window.RVS={ver:'1.0',dispose:dispose,derive:derive,judge:judge,open:setOpen};
 doc.body.appendChild(root);load();setOpen(true);
-(function(){function at(){LTModel.attach({send:post,hide:function(){setOpen(false)}})}if(window.LTModel)return at();var s=el('script');s.src=BASE+'story/lt-model.js?v=1';s.onload=function(){if(!gone)at()};doc.head.appendChild(s)})();
+(function(){function at(){LTModel.attach({send:post,hide:function(){setOpen(false)}})}if(window.LTModel)return at();var s=el('script');s.src=BASE+'story/lt-model.js?v=2';s.onload=function(){if(!gone)at()};doc.head.appendChild(s)})();
 var tries=0;(function hook(){if(gone)return;var L=window.luna;if(L&&typeof L.beforeSend==='function')L.beforeSend(function(t){try{return judge(t)}catch(e){return t}});else if(++tries<60)setTimeout(hook,500)})();
 timer=setInterval(function(){try{tick()}catch(e){if(window.RVS)window.RVS.err=e.message}},600);
 })();
