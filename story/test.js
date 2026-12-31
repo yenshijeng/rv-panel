@@ -1,7 +1,7 @@
 const fs=require('fs'),A=require('assert'),D=__dirname+'/../',R0=f=>fs.readFileSync(D+f,'utf8');let ch;new Function('setChars',R0('js/chars.js'))(a=>ch=a);
 // 和打包時一樣，把引擎和劇情資料放在同一個範圍裡
-const mod={exports:{}};new Function('module',['js/events.js','js/crowd.js','js/arc.js','js/love.js','js/iso.js','story/core.js'].map(R0).join('\n')+'\nsetData('+JSON.stringify(ch)+',LOVE);')(mod);const C=mod.exports;
-const at=(ph,o)=>Object.assign(C.fresh(),{ph,wp:1,am:6,pl:2,stop:1,left:2,who:7,rt:ph=='route'?['0201','1310','2201']:[],fv:(o&&o.crew||[]).map(()=>0),to:o&&o.crew?o.crew[0]:-1},o),k=(s,t)=>C.read(JSON.parse(JSON.stringify(s)),t).a,m=at('meet'),cp=at('camp',{crew:[7],rel:[30]});
+const mod={exports:{}};new Function('module',['js/events.js','js/crowd.js','js/home.js','js/arc.js','js/love.js','js/iso.js','story/core.js'].map(R0).join('\n')+'\nsetData('+JSON.stringify(ch)+',LOVE);')(mod);const C=mod.exports;
+const at=(ph,o)=>Object.assign(C.fresh(),{ph,wp:1,am:6,pl:2,stop:1,left:2,who:7,rt:ph=='route'?['0201','1310','2201']:[],fv:(o&&o.crew||[]).map(()=>0),to:o&&o.crew?o.crew[0]:-1},o,{S:((o&&o.S)||[]).concat(0,0,0,0,0,0,0,0,0,0).slice(0,10)}),k=(s,t)=>C.read(JSON.parse(JSON.stringify(s)),t).a,m=at('meet'),cp=at('camp',{crew:[7],rel:[30]});
 [[m,'我從車上拿一瓶水給她，坐下來喝了一口湯。「很好喝，妳自己怎麼吃這麼少？」','give'],[m,'我給她一瓶水。','give'],[m,'我分一點食物給妳','give'],[m,'「要不要給妳一點水？」','free'],[m,'我不給她水。','free'],[m,'我把水倒進杯子。','free'],[m,'我幫她一把，然後各走各的。','help'],[m,'「上車吧。」','join'],[cp,'我把罐頭遞給她','give'],[cp,'我倒一杯水給她。','give'],[at('stn'),'我去找水。','seek'],[at('wild'),'我修一下車子。','fix'],[at('wild'),'我把引擎修好。','fix'],[at('exit'),'我用超能力把路修好。','free'],[at('camp'),'「這車要修嗎？」','free'],[cp,'我給莎夏一點水。','give'],[cp,'我請莎夏下車。','kick'],[cp,'「妳要下車嗎？」','chat'],[cp,'我拿食物跟附近的人換油。','trade'],[at('route'),'我們改去桃源吧','turn'],[at('camp',{crew:[7],rel:[50],hot:1}),'我慢慢吻她的肩膀。','love'],[at('camp',{crew:[7],rel:[50],hot:1}),'我們就這樣抱著睡著了。','sleep'],[at('ev',{ev:'N0',bk:'wild'}),'我對空開一槍','opt'],[at('ev',{ev:'N0',bk:'wild'}),'我不要開槍','free'],[at('ev',{ev:'N0',bk:'wild'}),'「誰在外面？」','free'],[at('ev',{ev:'B',bk:'stn'}),'我掉頭離開','own'],[at('ev',{ev:'N0',bk:'wild'}),'我搖下車窗，跟他們商量，分一點食物給他們，請他們去別處。','own'],[at('ev',{ev:'L10',bk:'stn'}),'我找到一整箱罐頭','free']].forEach(([s,t,w])=>A.equal(k(s,t),w,t+' → '+k(s,t)));
 let r=C.turn(m,'我給她一瓶水。');A.equal(r.s.w,15);A.equal(r.s.ph,'meet');A.equal(C.audit(r.s,[{type:'lose',what:'水',n:1},{type:'favor',n:3}],'',r.chip).ok.length,0);
 A.equal(C.turn(at('meet',{w:0}),'我給她一瓶水。').s.lk,4);
@@ -9,11 +9,11 @@ A.equal(C.turn(at('wild'),'我修一下車子。').s.p,4);{const x=C.turn(at('wi
 {let x=C.turn(m,'我把她硬拖上車。');A.equal(x.s.lk,0);A.equal(C.turn(x.s,'「上車吧。」').s.crew.length,0);x=C.turn(x.s,'我給她一瓶水。');A.equal(C.turn(x.s,'「上車吧。」').s.crew.length,1)}
 // 每顆按鈕送的話，引擎都要認得
 for(const ph of['exit','trunk','radio','route','wild','stn','meet','camp'])for(const o of C.opts(at(ph,ph=='camp'?{crew:[7],rel:[50],fv:[0],to:7}:{}))){const a=k(at(ph,ph=='camp'?{crew:[7],rel:[50],fv:[0],to:7}:{}),o[1]);if(a=='free')console.log('當成自由行動：',ph,o[1])}
-for(const p of C.parts(at('wild',{p:20})))A.equal(k(at('wild',{p:20}),p.say),'ins',p.say);A.equal(k(m,'我幫自己包紮，用一份藥。'),'heal');
+for(const p of C.parts(at('wild',{p:20,S:[0,0,0,0,0,1]}))){A.equal(k(at('wild',{p:20}),p.say),'ins',p.say);if(p.n!='加大水箱')A(C.turn(at('wild',{p:20,S:[0,0,0,0,0,1]}),p.say).chip.includes('裝上'+p.n),p.say)};A.equal(k(m,'我幫自己包紮，用一份藥。'),'heal');
 // 舊存檔碼接得上
 {const h=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)},t='3.8.5.1.1.v.c.d.2.2.2s.2s.0.4.00000.4.0.1.1.0-1l.abc.0.45.0.0.0.4.0',o=C.dec(t+'.'+h(t));A.equal(o.ph,'route');A.equal(o.rt.length,3);A.deepEqual(o.crew,[0]);A.equal(C.dec(t+'.zz'),null)}
 // 每件事、每個做法都跑得完
-const EVS=['C','B','F','D','T','G0','R01','X0','X1'].concat(...[0,1,2,3,4,5].map(p=>[0,1,2,3].map(j=>'L'+p+j)),[...'0123456789abcd'].map(i=>'N'+i),...[0,1,2,3,4,5,6,7,8,9].map(i=>['A'+i+'1','A'+i+'2']));
+const EVS=['C','B','F','D','T','G0','R01','X0','X1'].concat(...[0,1,2,3,4,5].map(p=>[0,1,2,3].map(j=>'L'+p+j)),[...'0123456789abcdefghijkl'].map(i=>'N'+i),...[0,1,2,3,4,5,6,7,8,9].map(i=>['A'+i+'1','A'+i+'2']));
 for(const ev of EVS)for(let j=0;j<4;j++)for(let r=1;r<9;r++){const a=ev[0]=='A'?+ev[1]:0,b=a?0:1,s=at('ev',{ev,bk:ev[0]=='N'?'wild':'stn',crew:[a,b],rel:[80,80],fv:[0,0],ea:a,eb:b,r:r*77777,stop:6,ds:3,ni:1,wp:r%2?1:2,am:r%2?6:0}),o=C.opts(s)[j];if(!o)continue;A(o[0]&&!/[{}]|undefined/.test(o.join()),ev);A(C.preview(s,o[1]).includes('會當成'));const x=C.turn(s,o[1]);A(!/{[ab]}|undefined|NaN/.test(x.brief+x.chip+x.code),ev+x.brief);A(['stn','wild','ev','camp'].includes(x.s.ph),ev+x.s.ph)}
 // 第一章的存檔：玩完的接第二章，途中的照舊
 {const o=C.dec('4.8.k,8,1,1y,g,g,4,2,2s,2s,0,1,2,0,0,0,5,0,2,4,0,0,2,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0.00000.0-1y-0,3-14-0.0.0.0.0.3003000000.0.1y3b3iv');A.equal(o.ph,'route');A.equal(o.end,20);A.equal(o.rt.length,3)}
@@ -41,6 +41,22 @@ A.equal(k(mk(2,{hot:1,lv:1}),'我慢慢吻她，停下來看她的反應。'),'l
 {const y=C.turn(mk(2),'我們改去桃源吧，今天先休息。');A.equal(y.s.dst,0);A(/早上攤開地圖/.test(y.brief)&&/早上選路/.test(y.chip))}
 A(/【這一段的重點】方茉、/.test(C.turn(mk(5),'我看窗外。').brief));A(!/這一段的重點/.test(C.turn(mk(2),'我看窗外。').brief));
 A.equal(C.check(C.fresh(),{t:'中午在廢棄的房子裡找到幾桶水，裝到車上。',chip:'油 −14　食物 −5　途中也找到水'}),'');A.equal(C.check(C.fresh(),{t:'中午找到幾桶水，裝到車上。',chip:'水 −3'}),'水');{let y=0;for(let i=1;i<60;i++)y+=/途中也找到/.test(C.turn(mk(5,{ph:'wild',ni:1,ds:2,r:i*7919}),'我鎖好車門，睡到天亮再繼續開。').chip);A(y>5)}
+// 加大水箱：水的上限變兩倍，舊存檔碼（五格）讀得回來
+{let y=C.turn(at('wild',{p:12,w:38}),'我把加大水箱裝到車底。');A.equal(y.s.S[5],1);A.equal(y.s.p,2);A.equal(C.CAPOF(y.s,'w'),80);A.equal(k(at('wild',{p:12}),'我們裝個大水箱吧。'),'ins');A.notEqual(k(at('stn',{p:12}),'我去找水，把水箱裝滿。'),'ins');A.equal(k(at('stn'),'我去找水，把水箱裝滿。'),'seek');A.equal(C.check(C.fresh(),{t:'他們把水箱搬上車底，鎖好最後一顆螺絲。',chip:'裝上加大水箱　零件 −10'}),'');
+const d=C.dec('4.5.y,c,0,1o,10,y,9,3,2i,2g,4,1,0,1,0,1,1mb7xdy,3,2,4,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,k,0,0,0,0,0,0,0,0,0.21011.0-1y-0,6-1q-0,4-1j-0,5-1e-0,1-19-0,9-14-0.0.0.0.0.3322333223.0.fzym8g');A.deepEqual(d.S,[2,1,0,1,1,0,0,0,0,0])}
+// 車內改裝：淋浴間要先有水箱、上下鋪多一床、拉門不吃味、雨棚多恢復體力
+{const W=[0,0,0,0,0,1,1],mk=(n,o)=>at(o&&o.ph||'camp',Object.assign({crew:[0,1,4,5,6,7].slice(0,n),rel:[90,62,62,62,62,62].slice(0,n),fv:Array(n).fill(0),w:20,e:30,p:20,hp:60},o,{to:0}));
+let y=C.turn(mk(1),'我把熱水淋浴間裝到車內門邊。');A.equal(y.s.S[6],0);A.equal(y.s.p,20);A(/要先裝加大水箱/.test(y.brief)&&/要先裝加大水箱/.test(C.preview(mk(1),'我把熱水淋浴間裝到車內門邊。')));
+for(const [t,a] of[['我們做個淋浴間吧。','ins'],['我想裝上下鋪','ins'],['我把拉門裝起來','ins'],['我們來搭個雨棚','ins'],['「可以裝淋浴間嗎？」','chat'],['我假裝在上鋪睡著了','sleep']])A.equal(k(mk(1,{S:[0,0,0,0,0,1]}),t),a,t);
+const s=mk(3,{S:W});y=C.turn(s,'我燒一鍋水，大家輪流洗澡。');A.deepEqual([y.s.w,y.s.ws,y.s.hp,y.s.rel[0],y.s.rel[1]],[17,1,63,92,64]);A.equal(C.dec(y.code).ws,1);A.equal(C.turn(y.s,'我去洗澡。').s.w,17);A.equal(C.turn(y.s,'我想和方茉一起洗澡。').s.hot,0);
+y=C.turn(s,'我想和方茉一起洗澡。');A.deepEqual([y.s.hot,y.s.w,y.s.ws],[1,17,1]);A(/淋浴間/.test(y.brief));A.equal(y.s.rel[1],59);A.equal(C.turn(mk(3,{S:[0,0,0,0,0,1,1,0,1]}),'我想和方茉一起洗澡。').s.rel[1],62,'有拉門不吃味');
+A.equal(C.turn(mk(1,{S:W,w:2}),'我想和方茉一起洗澡。').s.hot,0);y=C.turn(mk(1,{S:W,rel:[5]}),'我想和方茉一起洗澡。');A.deepEqual([y.s.hot,y.s.w],[0,20]);
+for(const [t,a] of[['我洗碗。','free'],['「你要不要一起洗澡？」','chat'],['我問方茉要不要一起洗澡？','love'],['我不想洗澡。','free'],['我先去沖個澡','bath'],['我洗完澡，坐到她旁邊。','near']])A.equal(k(mk(1,{S:W}),t),a,t);A.equal(k(mk(1),'我去溪邊洗澡。'),'free');A.equal(C.turn(mk(1,{S:W,ph:'stn'}),'我想和方茉一起洗澡。').s.w,20);
+A(C.opts(s).some(o=>o[1]=='我想和方茉一起洗澡。'));A.equal(C.turn(y.s,'我去睡了，天亮再說。').s.ws,0);
+A.deepEqual([C.seats(mk(1,{S:[0,0,0,0,0,0,0,1]})),C.most(mk(1,{S:[0,0,0,0,0,0,0,1]})),C.seats(mk(1,{S:[2,0,0,0,0,0,0,1]})),C.most(mk(1,{S:[2,0,0,0,0,0,0,1]}))],[4,6,5,6]);
+A(C.parts(mk(6,{S:[2,0,0,0,0,0,0,1]})).find(p=>p.n=='太陽能板').ok);A(!C.parts(mk(6,{S:[2]})).find(p=>p.n=='太陽能板').ok);
+A.equal(C.turn(mk(1,{S:[0,0,0,0,0,0,0,0,0,1]}),'我去睡了，天亮再說。').s.hp-C.turn(mk(1),'我去睡了，天亮再說。').s.hp,3);
+A.equal(C.check(C.fresh(),{t:'他把熱水灌進水桶，淋浴間裝滿了蒸氣。',chip:'水 −3'}),'')}
 // 篇幅
 A(/約 700 字，不少於 500/.test(C.turn(mk(1),'我看窗外。').brief));A(/約 1100 字，不少於 800/.test(C.turn(mk(1,{ln:1}),'我看窗外。').brief));A(/約 1500 字，不少於 1000/.test(x.brief));A(/約 1300 字/.test(C.turn(mk(1,{hot:1,lv:1}),'我慢慢吻她。').brief));A(/約 1000 字/.test(C.turn(at('stn',{mt:1,left:2,stop:3}),'我去找水。').brief))}
 A(/約 500 字，不少於 300/.test(C.turn(at('camp',{crew:[7],rel:[30],fv:[0]}),'嗯。').brief));

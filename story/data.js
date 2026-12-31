@@ -10,38 +10,38 @@ const DST=['還亮著燈的城市','郊區的世外桃源','一直開，看能�
 const PLC={road:['公路休息站','收費亭、翻倒的貨櫃車、幾台沒了輪胎的轎車'],ruins:['廢棄的小鎮','關著鐵門的商店、倒了一半的診所、滿街的碎玻璃'],gas:['加油站','四座加油機、便利商店、後面的維修間'],camp:['溪邊的露營地','空帳篷、烤肉架、一條還乾淨的溪'],rain:['雨裡的發射站','生鏽的鐵塔、亮著一盞燈的小屋、滿出來的接水桶'],storm:['沙塵裡的交流道','吹歪的路牌、半埋在沙裡的轎車、一座能擋風的橋洞']};
 const YLD={road:{f:9,w:3,e:3,p:3},ruins:{f:7,w:3,e:6,p:4},gas:{f:22,w:3,e:3,p:3},camp:{f:0,w:10,e:6,p:1},rain:{f:4,w:10,e:2,p:2},storm:{f:6,w:1,e:1,p:3}};
 const TW=[26,20,19,17,10,8];
-const PRT=[['roof',1,'太陽能板',5,'車頂',60],['roof',2,'瞭望台',8,'車頂',90],['front',1,'鋼樑撞角',6,'車頭',120],['body',1,'焊接鋼板',10,'車身',300],['tire',1,'越野胎',5,'輪子',80],['rear',1,'副油箱',5,'車尾',90],['rear',2,'機車架',6,'車尾',150],['rear',3,'備胎',3,'車尾',40]];
-const PUSE={太陽能板:'安靜的夜晚，聊天更容易熟',瞭望台:'多睡一人，半夜較不怕偷襲',鋼樑撞角:'衝卡和打鬥更有把握',焊接鋼板:'車子受損減半，很重很耗油',越野胎:'涉水、逃跑更有把握',副油箱:'多裝一些油',機車架:'出發前先知道前面有什麼',備胎:'不怕爆胎'};
-const SL=['roof','front','body','tire','rear'],PK=Object.keys(PLC),FAR=99;
+const PRT=[['roof',1,'太陽能板',5,'車頂',60],['roof',2,'瞭望台',8,'車頂',90],['front',1,'鋼樑撞角',6,'車頭',120],['body',1,'焊接鋼板',10,'車身',300],['tire',1,'越野胎',5,'輪子',80],['rear',1,'副油箱',5,'車尾',90],['rear',2,'機車架',6,'車尾',150],['rear',3,'備胎',3,'車尾',40],['tank',1,'加大水箱',10,'車底',120],['wash',1,'熱水淋浴間',8,'車內門邊',60],['bunk',1,'上下鋪',6,'車內床位',30],['door',1,'隔間拉門',4,'床和廚房之間',15],['awn',1,'側邊遮雨棚',5,'車側',25]];
+const PUSE={太陽能板:'安靜的夜晚，聊天更容易熟',瞭望台:'多睡一人，半夜較不怕偷襲',鋼樑撞角:'衝卡和打鬥更有把握',焊接鋼板:'車子受損減半，很重很耗油',越野胎:'涉水、逃跑更有把握',副油箱:'多裝一些油',機車架:'出發前先知道前面有什麼',備胎:'不怕爆胎',加大水箱:'水可以裝到兩倍，人多時很有用',熱水淋浴間:'一天能洗一次熱水澡，水 −3，大家心情都會好',上下鋪:'多睡一人，少一個人睡前座',隔間拉門:'兩人獨處時，別人不會吃味',側邊遮雨棚:'每晚睡醒，體力多恢復 3'};
+const SL=['roof','front','body','tire','rear','tank','wash','bunk','door','awn'],PK=Object.keys(PLC),FAR=99;
 /* 終點的樣子，還有結局 */
 const DP=[['城市南門','高牆、一排探照燈、一扇真的開著的門'],['桃源','還在的田、還在的屋子、一口乾淨的井']],FIN=['','門在身後關上','第四根手指','燈點起來了','第一場雪','週五晚上','替這裡取個名字'],HOMEAT=['','城裡的住處','城裡的住處','桃源','桃源','原本的城市',''];
 const T_={ev:.6,dmg:1.35};
 let CH=[],LV={};
 const setData=(c,l)=>{CH=c;LV=l};
 const Z10=()=>[0,0,0,0,0,0,0,0,0,0];
-const fresh=()=>({ph:'exit',day:1,stop:0,dst:0,f:70,w:16,e:16,p:4,m:2,hp:100,car:100,am:0,wp:0,S:[0,0,0,0,0],pl:0,left:0,who:-1,seen:0,crew:[],rel:[],fv:[],r:(Date.now()^Math.random()*1e9)>>>0,first:0,rt:[],fd:2,lk:4,bad:0,ni:0,ds:2,en:0,mt:1,lj:0,ev:'',ea:-1,eb:-1,q:[],bk:'',ul:0,un:0,met:Z10(),arc:['','','','','','','','','',''],la:0,fi:0,tl:0,sf:0,fl:0,to:-1,hot:0,lv:0,tr:0,end:20,tun:0,fin:0,lg:0,sk:0,gn:0,sq:0,fm:0,ou:0,ln:0,nt:[]});
+const fresh=()=>({ph:'exit',day:1,stop:0,dst:0,f:70,w:16,e:16,p:4,m:2,hp:100,car:100,am:0,wp:0,S:[0,0,0,0,0,0,0,0,0,0],pl:0,left:0,who:-1,seen:0,crew:[],rel:[],fv:[],r:(Date.now()^Math.random()*1e9)>>>0,first:0,rt:[],fd:2,lk:4,bad:0,ni:0,ds:2,en:0,mt:1,lj:0,ev:'',ea:-1,eb:-1,q:[],bk:'',ul:0,un:0,met:Z10(),arc:['','','','','','','','','',''],la:0,fi:0,tl:0,sf:0,fl:0,to:-1,hot:0,lv:0,tr:0,end:20,tun:0,fin:0,lg:0,sk:0,gn:0,sq:0,fm:0,ou:0,ln:0,ws:0,nt:[]});
 /* fl：1 掠奪者記仇　2 打鬥加成　4 說清楚了，不吃醋　8 槍聲　16 已經救過一次　32 莎夏不靠通行證　64 已經攤開來說過　128 追兵來過
-   sq：今晚誰睡前座　fm：主角自己睡前座　ou：進城時請誰在外面等　ln：篇幅 0 標準 1 長
+   sq：今晚誰睡前座　fm：主角自己睡前座　ou：進城時請誰在外面等　ln：篇幅 0 標準 1 長　ws：今天洗過澡了
    end：終點在第幾站（99 是一直開）　tun：0 沒聽過隧道　1 記下位置　2 沒理會　3 決定不回去　lg：這段路或這一站就是終點　sk／gn：問過不走的人／願意一起走的人 */
 const PH=['exit','trunk','radio','route','wild','stn','meet','camp','end','ev','over'];
 /* ---------- 存檔碼：最後一段是檢查碼，被改過就不採用 ---------- */
 const sum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
-const NUMS=['day','stop','dst','f','w','e','p','m','hp','car','am','wp','pl','left','who','seen','r','first','fd','lk','bad','ni','ds','en','mt','lj','ea','eb','ul','un','la','fi','tl','sf','fl','to','hot','lv','tr','end','tun','fin','lg','sk','gn','sq','fm','ou','ln'],NEG={who:1,ea:1,eb:1,to:1};
+const NUMS=['day','stop','dst','f','w','e','p','m','hp','car','am','wp','pl','left','who','seen','r','first','fd','lk','bad','ni','ds','en','mt','lj','ea','eb','ul','un','la','fi','tl','sf','fl','to','hot','lv','tr','end','tun','fin','lg','sk','gn','sq','fm','ou','ln','ws'],NEG={who:1,ea:1,eb:1,to:1};
 function enc(s){const b=x=>Math.max(0,Math.round(x)).toString(36);const t=['4',PH.indexOf(s.ph),NUMS.map(k=>b(s[k]+(NEG[k]||0))).join(','),s.S.join(''),s.crew.map((k,i)=>[k,b(s.rel[i]),b(s.fv[i])].join('-')).join(',')||'0',s.rt.join(',')||'0',s.ev||'0',s.q.join(',')||'0',s.bk||'0',s.met.join(''),s.arc.map((a,i)=>a?i+a:'').filter(Boolean).join(',')||'0'].join('.');return t+'.'+sum(t)}
 function dec(c){const i=String(c).lastIndexOf('.'),t=c.slice(0,i);if(i<0||sum(t)!=c.slice(i+1))return null;const a=t.split('.'),n=x=>parseInt(x,36),l=x=>x=='0'?[]:x.split(',');if(a[0]=='3')return old(a);if(a[0]!='4'||a.length<11)return null;
- const s=fresh(),v=a[2].split(',');s.ph=PH[+a[1]];NUMS.forEach((k,j)=>{if(v[j]!=null)s[k]=n(v[j])-(NEG[k]||0)});s.r=s.r>>>0;s.S=a[3].split('').map(Number);const cr=l(a[4]).map(x=>x.split('-'));s.crew=cr.map(x=>+x[0]);s.rel=cr.map(x=>n(x[1]));s.fv=cr.map(x=>n(x[2]));s.rt=l(a[5]);s.ev=a[6]=='0'?'':a[6];s.q=l(a[7]);s.bk=a[8]=='0'?'':a[8];s.met=a[9].split('').map(Number);l(a[10]).forEach(x=>s.arc[+x[0]]=x.slice(1));if(!s.ph)return null;
+ const s=fresh(),v=a[2].split(',');s.ph=PH[+a[1]];NUMS.forEach((k,j)=>{if(v[j]!=null)s[k]=n(v[j])-(NEG[k]||0)});s.r=s.r>>>0;s.S=a[3].padEnd(10,'0').split('').map(Number);const cr=l(a[4]).map(x=>x.split('-'));s.crew=cr.map(x=>+x[0]);s.rel=cr.map(x=>n(x[1]));s.fv=cr.map(x=>n(x[2]));s.rt=l(a[5]);s.ev=a[6]=='0'?'':a[6];s.q=l(a[7]);s.bk=a[8]=='0'?'':a[8];s.met=a[9].split('').map(Number);l(a[10]).forEach(x=>s.arc[+x[0]]=x.slice(1));if(!s.ph)return null;
  /* 只有第一章時的存檔：沒有終點資料，第一章玩完的直接接第二章 */
  if(v.length<40){if(s.dst==2)s.end=FAR;if(s.ph=='end'){G=s;s.ph='route';routes()}}return s}
 /* 第一站試玩時的舊存檔碼：接得上，試玩結束的那一局會繼續往下開 */
-function old(a){if(a.length<28)return null;const n=x=>parseInt(x,36),s=fresh(),cr=a[19]=='0'?[]:a[19].split(':').map(x=>x.split('-'));Object.assign(s,{ph:PH[+a[1]],day:n(a[2]),stop:n(a[3]),dst:+a[4],f:n(a[5]),w:n(a[6]),e:n(a[7]),p:n(a[8]),m:n(a[9]),hp:n(a[10]),car:n(a[11]),am:n(a[12]),wp:+a[13],S:a[14].split('').map(Number),pl:+a[15],left:+a[16],who:+a[17]-1,seen:+a[18],end:+a[4]==2?FAR:20,crew:cr.map(x=>+x[0]),rel:cr.map(x=>n(x[1])),fv:cr.map(()=>0),r:n(a[20])>>>0,first:+a[21],rt:a[22].split('').map(x=>x+'201'),fd:+a[25],lk:n(a[26]),bad:+a[27],ni:1});s.crew.forEach(k=>s.met[k]=3);if(s.ph=='end'){G=s;s.ph='route';routes()}return s}
+function old(a){if(a.length<28)return null;const n=x=>parseInt(x,36),s=fresh(),cr=a[19]=='0'?[]:a[19].split(':').map(x=>x.split('-'));Object.assign(s,{ph:PH[+a[1]],day:n(a[2]),stop:n(a[3]),dst:+a[4],f:n(a[5]),w:n(a[6]),e:n(a[7]),p:n(a[8]),m:n(a[9]),hp:n(a[10]),car:n(a[11]),am:n(a[12]),wp:+a[13],S:a[14].padEnd(10,'0').split('').map(Number),pl:+a[15],left:+a[16],who:+a[17]-1,seen:+a[18],end:+a[4]==2?FAR:20,crew:cr.map(x=>+x[0]),rel:cr.map(x=>n(x[1])),fv:cr.map(()=>0),r:n(a[20])>>>0,first:+a[21],rt:a[22].split('').map(x=>x+'201'),fd:+a[25],lk:n(a[26]),bad:+a[27],ni:1});s.crew.forEach(k=>s.met[k]=3);if(s.ph=='end'){G=s;s.ph='route';routes()}return s}
 /* ---------- 工具 ---------- */
 let G,chip,did,mood,stay,gain={};
 const rnd=()=>{G.r=(G.r+0x6D2B79F5)>>>0;let t=Math.imul(G.r^G.r>>>15,1|G.r);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=a=>a[Math.floor(rnd()*a.length)],D=x=>{if(x)did.push(x)};
-const cap=k=>k=='f'&&G.S[4]==1?140:CAP[k],hasW=i=>!!(G.wp>>i&1),P1=()=>CH[G.who],plc=()=>G.lg&&G.dst<2?DP[G.dst]:PLC[PK[G.pl]],flag=b=>!!(G.fl&b);
+const cap=k=>k=='f'&&G.S[4]==1?140:k=='w'&&G.S[5]==1?80:CAP[k],hasW=i=>!!(G.wp>>i&1),P1=()=>CH[G.who],plc=()=>G.lg&&G.dst<2?DP[G.dst]:PLC[PK[G.pl]],flag=b=>!!(G.fl&b);
 const ci=k=>CH.findIndex(c=>c.k==k),has=k=>G.crew.includes(ci(k)),free_=k=>(G.arc[ci(k)]||'').length>=8,burden=k=>has(k)&&G.stop>=3&&!free_(k);
-/* 床睡得下 3 位（有瞭望台 4 位），前座再擠 2 位 */
-const seats=()=>G.S[0]==2?4:3,most=()=>seats()+2,tight=()=>G.crew.length>seats();
+/* 床睡得下 3 位，瞭望台、上下鋪各多 1 位，前座再擠 2 位，總共最多 6 位 */
+const seats=()=>3+(G.S[0]==2?1:0)+(G.S[7]?1:0),most=()=>Math.min(6,seats()+2),tight=()=>G.crew.length>seats();
 /* 今晚誰睡前座：上車、下車、換車頂都重新算。艾琳怕擠，自己會去前座 */
 function front(){const n=Math.max(0,G.crew.length-seats()-(G.fm?1:0)),h=ci('hunter'),want=G.crew.filter(k=>k==h&&!free_('hunter')).concat(G.crew.filter(k=>G.sq>>k&1),G.crew.slice().reverse());return[...new Set(want)].slice(0,n)}
 const mask=a=>a.reduce((m,k)=>m|1<<k,0);
@@ -60,7 +60,7 @@ const rchip=(k,d)=>{if(d)chip.push(`${CH[k].n}好感 ${d>0?'+':'−'}${Math.abs(
 const DAILY=14;
 function like(n,i){if(i==null)i=ti();n=Math.min(n,DAILY-G.fv[i]);if(n<=0)return 0;G.fv[i]+=n;const d=addRel(G.crew[i],n);rchip(G.crew[i],d);return d||1}
 const weight=()=>{let w=has('botanist')&&!free_('botanist')?60:0;PRT.forEach(x=>{if(G.S[SL.indexOf(x[0])]==x[1])w+=x[5]});return w};
-function passDay(){G.day++;G.fv=G.crew.map(()=>0);G.hot=0;G.lv=0;G.tr=0;G.fm=0;const m=G.crew.length+1,fl=x=>Math.floor(x+rnd());const nw=m-(has('botanist')?1:0),ne=fl(m*(has('inn')?.7:1)-(has('botanist')?.8:0)),dw=nw+add('w',-nw),de=ne+add('e',-ne);
+function passDay(){G.day++;G.fv=G.crew.map(()=>0);G.hot=0;G.lv=0;G.tr=0;G.fm=0;G.ws=0;const m=G.crew.length+1,fl=x=>Math.floor(x+rnd());const nw=m-(has('botanist')?1:0),ne=fl(m*(has('inn')?.7:1)-(has('botanist')?.8:0)),dw=nw+add('w',-nw),de=ne+add('e',-ne);
  if(dw>0){add('hp',-Math.min(16,dw*6));D('水喝完了，嘴唇都裂了。')}if(de>0){add('hp',-Math.min(10,de*4));D('食物吃完了，肚子一直在叫。')}if(!dw&&!de)add('hp',has('doctor')?3:1)}
 /* ---------- 事件：從代碼還原標題、內文與選項 ---------- */
 const nm=(t,a,b)=>t.replace(/\{a\}/g,a>=0&&CH[a]?CH[a].n:'').replace(/\{b\}/g,b>=0&&CH[b]?CH[b].n:'');
@@ -168,13 +168,13 @@ function drive(first){G.ni++;let use=(11+rnd()*4)*(1+weight()*.0007)*(has('truck
  else arrive(way)}
 function nightfall(bk){if(G.lg&&bk=='wild'&&G.ni==G.ds-1){D('遠處看得到燈火，明天就到了。今晚每個人都還醒著，都像有話要說。沒有別人會來。');mood='到終點前的最後一晚，安靜，時間都是他們的。';return}if(G.lg&&bk=='camp')return D('今晚很安靜。');if(bk=='camp'&&G.stop>1&&nextArc()==innNight())return begin(innNight(),'camp');const idx=bk=='camp'?G.ds-1:G.ni-1;if(G.stop+(bk=='wild'?1:0)>1){if(flag(8)){G.fl&=~8;if(rnd()<.4)return begin('X0',bk)}
   if(burden('soldier')&&bk=='wild'&&G.ni==1&&G.stop%5==4)return begin('X1',bk);
-  if(idx==G.en){const m=G.crew.length;let p=NIGHT.map((e,i)=>i).filter(i=>m>=NIGHT[i][1]&&!(G.un>>i&1)&&(!['crowd','seen'].includes(NIGHT[i][0])||tight()));if(G.sf||hasW(2)&&rnd()<.3)p=p.filter(i=>!['raid','pity','track','seen'].includes(NIGHT[i][0]));if(PK[G.pl]=='rain'||PK[G.pl]=='storm')p=p.filter(i=>NIGHT[i][0]!='stars');if(p.length){const cw=p.filter(i=>['crowd','seen'].includes(NIGHT[i][0])),i=pick(cw.length&&rnd()<.5?cw:p);G.un|=1<<i;return begin('N'+i.toString(36),bk)}G.un=0}}
+  if(idx==G.en){const m=G.crew.length;let p=NIGHT.map((e,i)=>i).filter(i=>m>=NIGHT[i][1]&&!(G.un>>i&1)&&(!['crowd','seen'].includes(NIGHT[i][0])||tight())&&(!(NIGHT[i][0] in RIG)||G.S[RIG[NIGHT[i][0]]]));if(G.sf||hasW(2)&&rnd()<.3)p=p.filter(i=>!['raid','pity','track','seen'].includes(NIGHT[i][0]));if(PK[G.pl]=='rain'||PK[G.pl]=='storm')p=p.filter(i=>NIGHT[i][0]!='stars');if(p.length){const cw=p.filter(i=>['crowd','seen'].includes(NIGHT[i][0])||NIGHT[i][0] in RIG),i=pick(cw.length&&rnd()<.5?cw:p);G.un|=1<<i;return begin('N'+i.toString(36),bk)}G.un=0}}
  D('今晚很安靜，不會有人來。');mood=mood||(G.crew.length?'安靜的夜晚，沒有人打擾，時間都是他們的。':'安靜，有點荒涼。')}
 function arrive(way){G.stop++;G.left=2;G.fd=2;G.seen=0;G.ph='stn';G.bk='';chip.push(`到了第 ${G.stop} 站`);D(`又開了大半天。${way}到了${plc()[0]}：${plc()[1]}。`);const m=mainAt(G.stop);if(m=='E'){G.left=0;G.mt=0;G.seen=1;begin('E','camp');return}
  if(G.stop==1){D('看起來沒有人，但有一個角落像是不久前才有人待過。還沒有開始找東西。');return}
  const n0=nextArc(),a=n0==innNight()?'':n0;if(m)G.q.push(m);else if(a)G.q.push(a);else{G.ul|=1<<(G.pl*4+G.lj);G.q.push('L'+G.pl+G.lj)}if(G.stop==7)G.q.push('D');if(G.stop>15&&!G.tun&&!m)G.q.push('U');if(G.stop==12||G.stop==15)G.q.push('T');follow('stn')}
 /* 孟婉的第一段發生在深夜，留到過夜時才觸發 */
-const innNight=()=>'A'+ci('inn')+'1';
+const RIG={wash:6,bunk:7,door:8,awn:9},innNight=()=>'A'+ci('inn')+'1';
 function nextArc(){if(G.la&&G.stop<12&&G.stop-G.la<2)return'';const c=G.crew.map(k=>{const a=G.arc[k]||'',r=relOf(k);return a.length==4&&r>=65&&G.stop-parseInt(a[3],36)>=3?['A'+k+'2',r+100]:!a&&r>=40?['A'+k+'1',r]:null}).filter(Boolean).sort((x,y)=>y[1]-x[1]);return c[0]?c[0][0]:''}
 function endDay(x){const n=G.crew.length+(G.left>0?1:0);G.left=0;if(n){const g=forage(n,.62);if(list(g))D(`${G.crew.length?'天黑前，大家各自去附近找，又帶回':'天黑前，主角又順手找到'}${list(g)}。`)}G.ph='camp';D(x||'天色暗了，車子停在原地過夜。');nightfall('camp')}
 function whoCome(){const f=CH.map((_,i)=>i).filter(i=>!G.crew.includes(i)&&G.met[i]<2),same=f.filter(i=>!G.met[i]&&CH[i].bg==PK[G.pl]),ag=f.filter(i=>G.met[i]==1),nw=f.filter(i=>!G.met[i]);if(same.length&&(rnd()<.8||!ag.length))return pick(same);if(ag.length&&G.stop>1&&rnd()<.6)return pick(ag);return nw.length?pick(nw):ag.length?pick(ag):-1}
@@ -190,14 +190,16 @@ function opts(s){G=s;const c=P1(),z=T1(),n=z&&z.n,oth=s.crew.filter((_,i)=>i!=ti
  case'route':if(last(s))return[['走近路',`我走近路，往${DP[s.dst][0]}開。`,`2 天，下一站就是${DP[s.dst][0]}`],['走遠路',`我走遠路，往${DP[s.dst][0]}開。`,'3 天，多一個晚上']];return s.rt.map(r=>{const k=PK[+r[0]];return[`往${PLC[k][0]}`,`我往${PLC[k][0]}的方向開。`,`${r[1]} 天`+(sight()&&s.stop?(mainAt(s.stop+1)?'':'，前面有「'+LOC[k][+r[2]][0]+'」')+(+r[3]?'，有人的動靜':''):'')]});
  case'end':{const o=[];if(z){o.push([s.hot?`繼續抱著${n}`:`陪${n}聊聊`,s.hot?`我繼續抱著${n}。`:`我陪${n}聊聊天。`]);if(!s.hot){if(ready(ti()))o.push([`和${n}過夜`,`我想和${n}一起過夜。`]);if(lovers().length>1)o.push(['和她們一起過夜','我想和她們一起過夜。',names(lovers())]);oth.forEach(k=>o.push([`去找${CH[k].n}`,`我去找${CH[k].n}。`]))}}if(s.fin!=5&&!s.hot)o.push(['把車開回路上','我把車開回路上，繼續往前開。','結局之後，再開下去']);return o}
  case'wild':case'camp':{const o=[];if(z){o.push([s.hot?`繼續抱著${n}`:`陪${n}聊聊`,s.hot?`我繼續抱著${n}。`:`我陪${n}聊聊天。`]);if(!s.hot)o.push([`靠近${n}`,`我坐到${n}旁邊。`]);if(!s.hot&&ready(ti()))o.push([`和${n}過夜`,`我想和${n}一起過夜。`,s.fi>>s.crew[ti()]&1?'':'第一次']);if(!s.hot&&lovers().length>1)o.push(['和她們一起過夜','我想和她們一起過夜。',names(lovers())]);if(!s.hot&&s.rel[ti()]>=45&&!(s.tl>>s.crew[ti()]&1))o.push(['說出你從哪裡來',`我告訴${n}，我是從另一個世界開車穿過隧道來的。`]);if(!s.hot)oth.forEach(k=>o.push([`去找${CH[k].n}`,`我去找${CH[k].n}。`]))}else{if(s.ph=='wild'&&s.stop==0)o.push(['檢查車子','我拿手電筒檢查車子。']);o.push(['開著收音機坐一會兒','我開著收音機坐一會兒。'])}
-  if(!s.hot)deals(s).forEach(d=>o.push([`跟附近的人換${NM[d[1]]}`,`我拿一些${NM[d[0]]}，跟附近的人換${NM[d[1]]}。`,'用'+NM[d[0]]+'換']));if(!s.hot&&tight()&&!s.fm){const F=front();o.push(['我去睡駕駛座','今晚我睡駕駛座，床讓給妳們。','體力恢復少一點，她們會記得']);if(F.length)o.push([`讓${CH[F[0]].n}睡床`,`今晚讓${CH[F[0]].n}睡床，換個人睡前座。`,'今晚她睡前座'])}const z9=s.ph=='wild'?['睡到天亮，繼續開','我鎖好車門，睡到天亮再繼續開。']:['睡到天亮','我去睡了，天亮再說。'];o.splice(1,0,z9);return o}
+  if(!s.hot&&s.S[6]&&!s.ws&&s.w>=3){o.push(['燒水洗澡',z?'我燒一鍋水，大家輪流洗澡。':'我燒一鍋水洗澡。','水 −3']);if(z&&ready(ti()))o.push([`和${n}一起洗`,`我想和${n}一起洗澡。`,'水 −3'])}if(!s.hot)deals(s).forEach(d=>o.push([`跟附近的人換${NM[d[1]]}`,`我拿一些${NM[d[0]]}，跟附近的人換${NM[d[1]]}。`,'用'+NM[d[0]]+'換']));if(!s.hot&&tight()&&!s.fm){const F=front();o.push(['我去睡駕駛座','今晚我睡駕駛座，床讓給妳們。','體力恢復少一點，她們會記得']);if(F.length)o.push([`讓${CH[F[0]].n}睡床`,`今晚讓${CH[F[0]].n}睡床，換個人睡前座。`,'今晚她睡前座'])}const z9=s.ph=='wild'?['睡到天亮，繼續開','我鎖好車門，睡到天亮再繼續開。']:['睡到天亮','我去睡了，天亮再說。'];o.splice(1,0,z9);return o}
  case'stn':return[['找油','我去找油。'],['找水','我去找水。'],['找吃的','我去找吃的。'],['拆零件','我去拆能用的零件。'],['今天到此為止','今天先不找了，我們休息。']];
  case'meet':{const n0=s.crew.length,sw=s.crew.slice().sort((a,b)=>relOf(a)-relOf(b)).map(k=>[`請${CH[k].n}下車，換${c.n}`,`我請${CH[k].n}下車，讓${c.n}上車。`,n0>=most()?'車上真的坐不下了':'床睡滿了']),o=n0>=most()?sw:n0>=seats()?[['擠一下，讓她上車',`大家擠一下，讓${c.n}上車。`,'床滿了，前座輪流睡']].concat(sw.slice(0,2)):[['帶她上車',`我讓${c.n}上車。`]];return o.concat([['幫她，各走各的',`我幫${c.n}一把，然後各走各的。`],['這次先不帶','我這次先不帶人，把車開走。'],['先聽她說','我先聽她把話說完。']])}
  case'ev':return evt(s).o.map(o=>[o.t,/[。」！？]$/.test(o.t)?o.t:o.t+'。',o.tag=='gun'?'一定成功，但很吵':o.p==null?'':`成功率 ${Math.round(o.pr*100)}%`]);
  default:return[]}}
 const canInstall=s=>['wild','stn','camp','route'].includes(s.ph);
-const parts=s=>PRT.map(x=>{const i=SL.indexOf(x[0]);return{n:x[2],cost:x[3],at:x[4],use:PUSE[x[2]],on:s.S[i]==x[1],ok:s.p>=x[3]&&canInstall(s)&&!(x[0]=='roof'&&s.S[0]==2&&s.crew.length>5),say:`我把${x[2]}裝到${x[4]}上。`}});
+const onto=a=>a+(/^(車[頂頭身尾]|輪子)$/.test(a)?'上':'');
+const parts=s=>PRT.map(x=>{const i=SL.indexOf(x[0]),need=x[0]=='wash'&&!s.S[5]?'要先裝加大水箱':x[0]=='roof'&&x[1]!=2&&s.S[0]==2&&s.crew.length>(s.S[7]?6:5)?'拆掉瞭望台，車上的人會睡不下':'';return{need,n:x[2],cost:x[3],at:x[4],use:PUSE[x[2]],on:s.S[i]==x[1],ok:s.p>=x[3]&&canInstall(s)&&!need,say:`我把${x[2]}裝到${onto(x[4])}。`}});
 /* ---------- 判讀玩家打的字 ---------- */
+const ALIAS={熱水淋浴間:/淋浴間|淋浴|浴室/,上下鋪:/上下?[鋪舖]/,隔間拉門:/拉門|隔間/,側邊遮雨棚:/雨棚|遮陽棚/},BATH=/(洗|沖|泡)(個|一個|了|一下|完|好)?.{0,3}澡|淋浴|沖涼|一起(洗|沖)(?!碗|衣|菜|車)/;
 const RES=[['f',/汽?油(?!門)|油箱/],['am',/子彈|彈藥|彈匣/],['w',/水(?!泥|溝|管|桶蓋|窪)/],['e',/食物|吃的|罐頭|糧|獵物|魚|打獵/],['p',/零件|工具|螺絲|廢鐵|材料/],['m',/藥|繃帶|急救/]];
 const GOT=/(找到|撿到|拿到|得到|搬(?:回|上|了)|裝滿|加滿|多了|獲得|挖到|搶到|發現|收下|送(?:給)?我|給了?我)(?:了)?/,NUM=/[0-9０-９一二三四五六七八九十百千萬兩]+ ?(桶|公升|升|箱|瓶|罐|把|發|包|個|台|輛|顆|袋|份)/;
 const SEEK=/找|搜|翻|撬|抽|裝點|裝水|打獵|釣|拆|撿|收集|蒐集|搜刮|補給|看看有沒有/;
@@ -214,7 +216,7 @@ function evRead(s,t,r){const e=evt(s),b=bareOf(t),q=/嗎|[？?]/.test(b);if(r.o>
  let bi=-1,bs=0;const wy=WAY.find(x=>x[1].test(b)),neg=/不(?!知|過|錯|小心|管|理|遠|久)|(?<![分特個])別(?!人|處|的|條|輛|台|家)|沒(?!人)/;e.o.forEach((o,i)=>{if(neg.test(b)!=neg.test(o.t))return;const g=grams(o.t),h=grams(b);let n=0;g.forEach(x=>{if(h.has(x))n++});const w=[...new Set(o.t.replace(/[，。！？、：「」\s的了著把他她你我們跟下上去來]/g,''))],oc=w.filter(x=>b.includes(x)).length/w.length,v=w.length<3?(b.includes(o.t)&&(o.t.length>2||b.length<7)?1:0):Math.max(n/Math.max(2,g.size),oc*.75*(wy&&wy[0]!='leave'&&MOD[o.tag]&&o.tag!=wy[0]?.5:1));if(v>bs){bs=v;bi=i}});if(bs>=.42){r.a='opt';r.i=bi;return}
  if(/不要|不想|(?<![分特個])別(?!人|處|的|條|輛|台|家)/.test(b))return;if(/開槍|開一槍|扣(下)?扳機|射(他|牠|向|擊)/.test(b)&&hasW(0)&&s.am){const g=e.o.findIndex(o=>o.tag=='gun');if(g>=0){r.a='opt';r.i=g;return}if(!KEEP.test(s.ev)){r.a='own';r.way='fight';r.gun=1;return}}
  if(/^我?(先|再)?(想|看|聽|等|觀察|猶豫)/.test(b.trim()))return;let w=WAY.find(x=>x[1].test(b));if(!w)return;if(w[0]=='leave'&&e.raid)w=WAY[1];const same=e.o.map((o,i)=>[o,i]).filter(x=>x[0].tag==w[0]);if(same.length==1){r.a='opt';r.i=same[0][1];return}if(!KEEP.test(s.ev)){r.a='own';r.way=w[0]}}
-function read(s,t){G=s;const o=opts(s).findIndex(x=>x[1]==t.trim()),r={o,res:'',claim:'',a:'free',to:-1};const hit=RES.find(x=>x[1].test(t));if(hit)r.res=hit[0];
+function read(s,t){G=s;const o=opts(s).findIndex(x=>x[1]==t.trim()),r={o,res:'',claim:'',a:'free',to:-1};const hit=RES.find(x=>x[1].test(t));if(hit)r.res=hit[0];if(r.res=='w'&&!RES[2][1].test(t.replace(/水箱/g,'')))r.res='';
  const nmd=s.crew.find(k=>t.includes(CH[k].n)||t.includes(CH[k].n.slice(1))&&CH[k].n.length>2);if(nmd!=null)r.to=nmd;
  if(o<0){const c=[],q=/嗎|呢|？|\?/.test(t);
   if((GOT.test(t)&&(r.res||NUM.test(t))||/(裡面?|旁邊|手上|口袋|身上|車上)(其實)?有/.test(t)&&(NUM.test(t)||/槍|炸彈|坦克/.test(t)))&&!q&&!/有沒有|沒有?找到|找不到|能不能|會不會/.test(t))c.push('got');
@@ -222,7 +224,7 @@ function read(s,t){G=s;const o=opts(s).findIndex(x=>x[1]==t.trim()),r={o,res:'',
   if(/(已經|早就|自動|自己|乖乖|立刻|馬上|開心地?|突然).{0,6}(上了?車|跟我走|答應|同意|愛上|脫)|(她|妳|他們).{0,4}(答應|同意|愛上)(了|我)/.test(t)&&!q)c.push('her');
   if(/(系統|金手指|超能力|異能|瞬移|無限|召喚|變出|其實我(有|會))/.test(t))c.push('power');r.claim=c.join('+')}
  if(s.ph=='ev'){if(/吃藥|包紮|用藥|敷藥|上藥/.test(bareOf(t))&&!/她|妳/.test(t)&&o<0){r.a='heal';return r}evRead(s,t,r);return r}if(s.ph=='over')return r;
- const bare=bareOf(t),pt=o<0&&/裝|換上/.test(t)&&parts(s).find(x=>t.includes(x.n));if(pt){r.a='ins';r.ins=pt;return r}
+ const bare=bareOf(t),pt=o<0&&/裝|換上|加蓋|隔出|做|搭|弄|釘/.test(t)&&parts(s).find(x=>/裝|換上/.test(t)&&t.includes(x.n)||x.n=='加大水箱'&&/(裝|換)(上|個|一個|大|新)?.{0,4}水箱|水箱.{0,3}裝(上|到|起)/.test(t)&&!/裝滿|裝水/.test(t)||ALIAS[x.n]&&!x.on&&ALIAS[x.n].test(bare)&&/(?<![假服包])裝(?!作|睡)|加蓋|隔出|(做|搭|弄|釘)(個|一個|一間|一張|一片|一道)/.test(bare)&&!/嗎|[？?]/.test(bare));if(pt){r.a='ins';r.ins=pt;return r}
  if(!r.claim&&/修.{0,5}(車|引擎|輪|胎|底盤|水箱|煞車)|(車|引擎|輪|胎|底盤|水箱|煞車).{0,6}修(好|理|一)|補胎/.test(bare)){r.a='fix';return r}
  if(/吃藥|包紮|用藥|敷藥|上藥/.test(bare)&&!/她|妳/.test(bare)){r.a='heal';return r}
  if(s.ph!='meet'&&s.crew.length&&/下車|離開|走人/.test(t)&&/(請|叫|趕|要).{0,8}下車|(請|叫|趕).{0,6}(離開|走人)|滾/.test(t)&&(nmd!=null||s.crew.length==1&&/她|妳/.test(t))&&!/嗎|[？?]|不要|別/.test(t)&&canInstall(s)){r.a='kick';r.to=nmd!=null?nmd:s.crew[0];return r}
@@ -233,6 +235,8 @@ function read(s,t){G=s;const o=opts(s).findIndex(x=>x[1]==t.trim()),r={o,res:'',
  const say=/^[「『“"]/.test(t.trim())&&!bare.trim();
  /* 誰睡前座 */
  if(canInstall(s)&&s.crew.length&&!s.hot&&!/嗎|呢|[？?]|不(想|要|用|睡)/.test(bare)){const fr=/前座|駕駛座|副駕/;if(s.fm&&/我.{0,8}(回|去|過去|躺|爬|睡|擠).{0,4}床/.test(bare)){r.a='back2';return r}if(/我(今晚|今天|來|去|就|自己|也|可以|到)*(睡|躺|擠|窩).{0,6}(前座|駕駛座|副駕)|(前座|駕駛座|副駕).{0,4}(我來睡|我睡|讓我睡)|床.{0,2}讓給(她|妳)/.test(bare)){if(/天亮/.test(bare)&&night(s)){r.a='sleep';r.me=1}else r.a='mefront';return r}if(nmd!=null&&/睡|躺|換|去/.test(bare)&&(/床/.test(bare)||fr.test(bare))){r.a='bunk';r.to=nmd;r.bed=/床/.test(bare.slice(bare.indexOf(CH[nmd].n.slice(1)),bare.indexOf(CH[nmd].n.slice(1))+9))?1:0;if(tight())return r}}
+ /* 洗澡：要有淋浴間。跟誰一起洗，晚上才算親密 */
+ if(s.S[6]&&canInstall(s)&&BATH.test(bare)&&!FORCE.test(t)&&!/不(想|要|用)?洗|別洗|洗過|洗完/.test(bare)){const two=s.crew.length&&/(和|跟|陪|找).{0,8}一起|一起(洗|沖|淋|泡)|(和|跟|陪).{1,8}(洗|沖|淋浴)/.test(bare)&&!/大家|輪流|(她|妳)們.{0,4}一起/.test(bare);if(two&&night(s)){r.a='love';r.bath=1;return r}if(two||!/嗎|[？?]/.test(bare)){if(s.hot&&!two){}else{r.a='bath';r.two=two?1:0;return r}}}
  switch(s.ph){
  case'exit':r.a=/後車廂|後車箱|行李|帶了什麼/.test(t)?'trunk':/隧道|回頭|回去|往回/.test(t)?'back':/下車|四周|看看|公車|公告/.test(t)?'look':'free';break;
  case'trunk':{const i=[/槍/,/斧/,/弩|弓/].findIndex(x=>x.test(t));r.a=i>=0?'pick':'free';r.i=i;break}
@@ -246,14 +250,14 @@ function read(s,t){G=s;const o=opts(s).findIndex(x=>x[1]==t.trim()),r={o,res:'',
   r.a=cr&&FORCE.test(t)?'force':cr&&(s.lv||s.crew.some((_,i)=>ready(i)))&&/我.{0,8}睡著了|一起睡著了/.test(bare)?'sleep':cr&&KISS.test(t)?'love':o>=0&&zz||zz&&!/她|妳|陪/.test(bare)?'sleep':cr&&TELLR.test(t)?'tell':cr&&/靠近|坐到|牽|依偎|肩/.test(t)?'near':SEEK.test(bare)&&r.res||r.claim.includes('got')?'dark':cr&&/聊|說|問|陪|「|找/.test(t)?'chat':'free';break}
  }return r}
 /* 打字時給玩家看的一行 */
-function preview(s,t){if(!t.trim()||s.ph=='over')return'';const g=JSON.parse(JSON.stringify(s)),r=read(g,t);G=g;if(r.to>=0)G.to=r.to;const c=s.who>=0?CH[s.who].n:'她',n=T1()?T1().n:'她';const A={ins:()=>r.ins.on?'已經裝了':r.ins.ok?`裝上${r.ins.n}，零件 −${r.ins.cost}`:'現在裝不了',fix:()=>s.car>=100?'車況很好，不用修':s.p>=2?'修車，零件 −2':'零件不夠修車',give:()=>'把'+NM[r.res]+'分給'+(s.ph=='meet'?c:n),heal:()=>s.m?'用藥，藥 −1':'沒有藥了',trunk:()=>'打開後車廂',back:()=>'走回隧道',look:()=>'看看四周',pick:()=>'帶上'+WPN[r.i],dest:()=>'往'+DST[r.i],on:()=>'把車開回路上，一直開下去',go:()=>`開車出發，往${last(s)?DP[s.dst][0]:PLC[PK[+s.rt[r.i][0]]][0]}，要 ${s.rt[r.i][1]} 天`,seek:()=>`去找${NM[r.res||'e']}，找到多少看運氣（今天還能找 ${s.left} 次）`,late:()=>'結束今天的搜索',back2:()=>'你回床上擠著睡',mefront:()=>'今晚你睡前座'+(tight()?'，體力恢復少一點，她們會記得':''),bunk:()=>r.bed?`今晚讓${CH[r.to].n}睡床`:`今晚讓${CH[r.to].n}睡前座`,join:()=>s.crew.length>=most()?'車上真的坐不下了，要先請一位下車':s.lk<=0?`${c}現在不放心你，不會上車`:s.crew.length>=seats()?`擠一下，讓${c}上車，前座輪流睡`:`讓${c}上車`,swap:()=>`請${CH[r.to].n}下車，讓${c}上車`,help:()=>`幫${c}一把，不同行`,leave:()=>'不帶她，離開',force:()=>'她不會照做',dark:()=>'現在不是找東西的時候',love:()=>s.hot==2||TRI.test(t)&&lovers().length>1?'和'+names(lovers())+'親密':s.crew.length?ready(ti())?'親密':n+'還沒有準備好':'她還沒有準備好',near:()=>'靠近'+n,chat:()=>'和'+n+'聊天',sleep:()=>s.ph=='wild'?'睡到天亮，繼續開':'睡到天亮',cool:()=>'停下來休息',tell:()=>G.rel[ti()]>=45?`告訴${n}你從哪裡來`:n+'大概會當成玩笑',kick:()=>`請${CH[r.to].n}下車`,turn:()=>r.i==2?'不去了，一直開下去':'改往'+DST[r.i]+(s.dst==2?`，終點在第 ${Math.max(20,s.stop+5)} 站`:'，要多走兩站'),trade:()=>`用${NM[r.sw[0]]}換${NM[r.sw[1]]}`,opt:()=>{const o=evt(s).o[r.i];return o.t+(o.p==null||o.tag=='gun'?'':`（成功率 ${Math.round(o.pr*100)}%）`)},own:()=>r.way=='leave'?s.ev=='B'?'掉頭繞路，多花 1 天':'不插手，離開':`用自己的辦法處理（成功率 ${Math.round((r.gun?.95:Math.min(.9,.5+(MOD[r.way]?MOD[r.way]():0)))*100)}%）`};
+function preview(s,t){if(!t.trim()||s.ph=='over')return'';const g=JSON.parse(JSON.stringify(s)),r=read(g,t);G=g;if(r.to>=0)G.to=r.to;const c=s.who>=0?CH[s.who].n:'她',n=T1()?T1().n:'她';const A={ins:()=>r.ins.on?'已經裝了':r.ins.ok?`裝上${r.ins.n}，零件 −${r.ins.cost}`:'現在裝不了'+(r.ins.need?'，'+r.ins.need:''),fix:()=>s.car>=100?'車況很好，不用修':s.p>=2?'修車，零件 −2':'零件不夠修車',give:()=>'把'+NM[r.res]+'分給'+(s.ph=='meet'?c:n),heal:()=>s.m?'用藥，藥 −1':'沒有藥了',trunk:()=>'打開後車廂',back:()=>'走回隧道',look:()=>'看看四周',pick:()=>'帶上'+WPN[r.i],dest:()=>'往'+DST[r.i],on:()=>'把車開回路上，一直開下去',go:()=>`開車出發，往${last(s)?DP[s.dst][0]:PLC[PK[+s.rt[r.i][0]]][0]}，要 ${s.rt[r.i][1]} 天`,seek:()=>`去找${NM[r.res||'e']}，找到多少看運氣（今天還能找 ${s.left} 次）`,late:()=>'結束今天的搜索',back2:()=>'你回床上擠著睡',mefront:()=>'今晚你睡前座'+(tight()?'，體力恢復少一點，她們會記得':''),bunk:()=>r.bed?`今晚讓${CH[r.to].n}睡床`:`今晚讓${CH[r.to].n}睡前座`,join:()=>s.crew.length>=most()?'車上真的坐不下了，要先請一位下車':s.lk<=0?`${c}現在不放心你，不會上車`:s.crew.length>=seats()?`擠一下，讓${c}上車，前座輪流睡`:`讓${c}上車`,swap:()=>`請${CH[r.to].n}下車，讓${c}上車`,help:()=>`幫${c}一把，不同行`,leave:()=>'不帶她，離開',force:()=>'她不會照做',dark:()=>'現在不是找東西的時候',bath:()=>r.two?'白天先說好，晚上再一起洗':s.ws?'今天洗過澡了':s.w<3?'水不夠洗澡':'燒水洗澡，水 −3',love:()=>r.bath&&!s.hot?s.ws?'今天洗過澡了':s.w<3?'水不夠洗澡':TRI.test(t)&&lovers().length>1?'和'+names(lovers())+'一起洗澡，水 −3':ready(ti())?'和'+n+'一起洗澡，水 −3':n+'還沒有準備好':s.hot==2||TRI.test(t)&&lovers().length>1?'和'+names(lovers())+'親密':s.crew.length?ready(ti())?'親密':n+'還沒有準備好':'她還沒有準備好',near:()=>'靠近'+n,chat:()=>'和'+n+'聊天',sleep:()=>s.ph=='wild'?'睡到天亮，繼續開':'睡到天亮',cool:()=>'停下來休息',tell:()=>G.rel[ti()]>=45?`告訴${n}你從哪裡來`:n+'大概會當成玩笑',kick:()=>`請${CH[r.to].n}下車`,turn:()=>r.i==2?'不去了，一直開下去':'改往'+DST[r.i]+(s.dst==2?`，終點在第 ${Math.max(20,s.stop+5)} 站`:'，要多走兩站'),trade:()=>`用${NM[r.sw[0]]}換${NM[r.sw[1]]}`,opt:()=>{const o=evt(s).o[r.i];return o.t+(o.p==null||o.tag=='gun'?'':`（成功率 ${Math.round(o.pr*100)}%）`)},own:()=>r.way=='leave'?s.ev=='B'?'掉頭繞路，多花 1 天':'不插手，離開':`用自己的辦法處理（成功率 ${Math.round((r.gun?.95:Math.min(.9,.5+(MOD[r.way]?MOD[r.way]():0)))*100)}%）`};
  return(r.claim.includes('her')?'她的反應由她自己決定。':'')+(r.claim.includes('power')?'這裡沒有這種能力。':r.claim.includes('skip')?'時間不能直接跳過。':r.claim.includes('got')&&r.a!='seek'?'說了不算數，要真的去找才會有。':'')+(A[r.a]?'會當成：'+A[r.a]():r.claim?'':s.ph=='ev'?'先說說話或看看情況，事情還沒解決':'自由行動，不影響物資')}
 /* ---------- 一回合 ---------- */
 function turn(s0,raw,lastAI){G=JSON.parse(JSON.stringify(s0));gain={};chip=[];did=[];mood='';stay='';const t=raw.trim(),r=read(G,t),no=[],ph0=G.ph;if(r.to>=0&&G.crew.includes(r.to))G.to=r.to;if(G.crew.length&&!G.crew.includes(G.to))G.to=G.crew[0];const c=P1(),me=()=>T1();
  switch(r.a){
  case'opt':resolve(r.i);break;
  case'own':if(!improvise(r.way,r.gun))D('這一句沒有改變局面，事情還沒有解決。');break;
- case'ins':if(r.ins.on)D(`${r.ins.n}本來就裝在車上了。`);else if(!r.ins.ok)D(canInstall(G)?`零件不夠，${r.ins.n}現在裝不起來，只能先放著。`:'現在不是動車子的時候。');else{const x=PRT.find(y=>y[2]==r.ins.n),i=SL.indexOf(x[0]),o=PRT.find(y=>y[0]==x[0]&&y[1]==G.S[i]);G.S[i]=x[1];add('p',-x[3]);G.f=Math.min(G.f,cap('f'));chip.unshift('裝上'+x[2]);D(`主角花了一點時間，${o?'拆下'+o[2]+'，':''}把${x[2]}裝到${x[4]}上，裝好了，看得出車子變了樣。`)}break;
+ case'ins':if(r.ins.on)D(`${r.ins.n}本來就裝在車上了。`);else if(!r.ins.ok)D(r.ins.need&&canInstall(G)?`${r.ins.n}現在裝不了：${r.ins.need}。`:canInstall(G)?`零件不夠，${r.ins.n}現在裝不起來，只能先放著。`:'現在不是動車子的時候。');else{const x=PRT.find(y=>y[2]==r.ins.n),i=SL.indexOf(x[0]),o=PRT.find(y=>y[0]==x[0]&&y[1]==G.S[i]);G.S[i]=x[1];add('p',-x[3]);G.f=Math.min(G.f,cap('f'));chip.unshift('裝上'+x[2]);D(`主角花了一點時間，${o?'拆下'+o[2]+'，':''}把${x[2]}裝到${onto(x[4])}，裝好了，看得出車子變了樣。`)}break;
  case'fix':if(G.car>=100)D('車子現在好好的，沒有需要修的地方，零件沒有用掉。');else if(G.p<2)D('零件不夠，車子修不了。');else{add('p',-2);add('car',has('mechanic')?18:12);D(has('mechanic')?'方茉搶過扳手，和主角一起把車子修好了一些。':'主角把車子修好了一些。')}break;
  case'heal':if(!G.m)D('藥箱是空的，沒有藥可以用。');else{add('m',-1);add('hp',has('doctor')?30:20);D(has('doctor')?'許靜言替主角處理了傷口，好多了。':'主角用了一份藥，好多了。')}break;
  case'give':{const k=r.res,n=G.ph=='meet'?c.n:me().n,v=k=='am'?0:-add(k,-(k=='f'?4:1));if(!v){D(`主角翻了翻，沒有多的${NM[k]}可以給。`);break}if(G.ph=='meet'){G.lk=Math.min(12,G.lk+3);chip.push('她對你有點好印象')}else like(3);D(`主角把一點${NM[k]}分給${n}，她收下了。照她的個性演出反應。人都還在原地。`);break}
@@ -267,10 +271,11 @@ function turn(s0,raw,lastAI){G=JSON.parse(JSON.stringify(s0));gain={};chip=[];di
  case'turn':reroute(r.i);routes();D(`主角改了方向，新的目的地是${DST[r.i]}。${r.i==2?'':'要多繞一段路。'}還沒有出發。`);if(G.q.length)follow('route');break;
  case'on':G.fin=0;G.dst=2;G.end=FAR;G.lg=0;G.ph='route';G.tr=0;G.fl|=128;passDay();routes();chip.push('再次上路');D(`${G.crew.length?'他們':'主角'}把車開回路上，這次沒有要去哪裡。前面有三個方向：${G.rt.map(x=>PLC[PK[+x[0]]][0]).join('、')}。還沒有出發。`);break;
  case'go':{const x=G.rt[r.i];G.lg=last(G)?1:0;G.pl=+x[0];G.ds=+x[1];G.lj=+x[2];G.mt=+x[3];G.ni=0;G.en=ri(0,G.ds-1);D(`主角往${plc()[0]}的方向開。`);drive(1);if(G.stop==0)mood='第一個在這個世界過的夜晚，安靜，有點荒涼。';break}
- case'sleep':{if(r.me)G.fm=1;const k=G.lv&&me();if(!G.fm)add('hp',4);const mo=bunk()+(k?`早上：${LV[k.k].morn}`:'');if(ph0=='wild'){passDay();if(down())break;D('一夜平安，睡到天亮。'+mo);drive()}else{passDay();if(down())break;G.ph='route';routes();D(`一夜平安，天亮了。${mo||(G.crew.length?me().n+'已經醒了，在看外面的路。':'')}${last(G)?`下一站就是${DP[G.dst][0]}了。有一條近路，也有一條慢一點的遠路。還沒有出發。`:`主角攤開地圖，有三個方向可以走：${G.rt.map(x=>PLC[PK[+x[0]]][0]).join('、')}。還沒有出發。`}`);if(G.q.length)follow('route')}break}
+ case'sleep':{if(r.me)G.fm=1;const k=G.lv&&me();if(!G.fm)add('hp',4);if(G.S[9])add('hp',3);const mo=bunk()+(k?`早上：${LV[k.k].morn}`:'');if(ph0=='wild'){passDay();if(down())break;D('一夜平安，睡到天亮。'+mo);drive()}else{passDay();if(down())break;G.ph='route';routes();D(`一夜平安，天亮了。${mo||(G.crew.length?me().n+'已經醒了，在看外面的路。':'')}${last(G)?`下一站就是${DP[G.dst][0]}了。有一條近路，也有一條慢一點的遠路。還沒有出發。`:`主角攤開地圖，有三個方向可以走：${G.rt.map(x=>PLC[PK[+x[0]]][0]).join('、')}。還沒有出發。`}`);if(G.q.length)follow('route')}break}
  case'seek':{const k=r.res&&r.res!='am'&&r.res!='m'?r.res:r.res?'x':pick(['f','w','e','p']),y=k=='x'?0:YLD[PK[G.pl]][k];G.left--;let v=k=='x'?0:Math.round(y*(.6+rnd()*.9)*(hasW(1)&&k=='p'?1.4:1)*(hasW(2)&&k=='e'?1.4:1)*(1+.12*G.crew.length));if(v)v=add(k,v);const full=k!='x'&&!v&&y;if(!v)chip.push(full?'裝不下了':'沒找到');
   D(k=='x'?`主角找了很久，這裡沒有${NM[r.res]}。`:v?`主角在${plc()[0]}找到${much(k,v)}${NM[k]}，已經搬上車。除此之外什麼都沒有。`:full?`這裡有${NM[k]}，可是車上已經裝滿，帶不走更多。`:`主角找遍了，這裡沒有${NM[k]}可以拿。`);
   if(!G.seen&&G.mt&&meet());else if(G.left<=0)endDay();break}
+ case'bath':if(r.two){D(`現在是白天，外面還有事要做。${me().n}照自己的個性回了一句，要洗也等晚上。`);break}if(G.ws){D('今天已經洗過澡了，水要省著用。');break}if(G.w<3){D('水不夠燒一鍋洗澡水，今天洗不成。');break}G.ws=1;add('w',-3);add('hp',3);G.crew.forEach(k=>rchip(k,addRel(k,2)));D(`${G.crew.length?'他們用淋浴間輪流洗了熱水澡，主角也洗了。每個人都乾乾淨淨，頭髮還是濕的，心情明顯變好。':'主角在淋浴間洗了熱水澡，整個人都鬆開了。'}沒有人一起洗。${night(G)?'還是同一個晚上，還沒有睡著。':''}`);break;
  case'back2':G.fm=0;chip.push('今晚你睡床');D(`主角回到床上，跟大家擠著睡。${front().length?names(front())+'換到前座去。':''}她們的反應照個性。只是擠著睡，沒有更進一步。還沒有睡著。`);break;
  case'mefront':if(G.fm){D('主角本來就說好今晚睡前座。');break}G.fm=1;chip.push('今晚你睡前座');D(`主角今晚去睡駕駛座，${tight()?'把床讓給她們。她們的反應照個性，嘴上不一定會說謝謝。':'床空出一個位子。'}${night(G)?'還是同一個晚上，還沒有睡著。':'現在還沒到晚上，只是先說好。'}`);break;
  case'bunk':{const F=front(),k=r.to,n=CH[k].n;if(r.bed){if(!F.includes(k)){D(`${n}今晚本來就睡床。`);break}const j=G.crew.filter(x=>!F.includes(x)),o=j[0];G.sq=mask(F.map(x=>x==k?o:x));if(front().includes(k)){D(`${n}搖搖頭，說前座比較安靜，她喜歡那裡。`);break}chip.push(n+'睡床');D(`今晚換${n}睡床，${CH[o].n}去睡前座。兩個人的反應照個性。${night(G)?'還沒有睡著。':'現在還沒到晚上，只是先說好。'}`)}else{if(F.includes(k)){D(`${n}今晚本來就睡前座。`);break}G.sq=mask([k].concat(F.slice(1)));if(!front().includes(k)){D(`前座已經有人了，${n}還是睡床。`);break}chip.push(n+'睡前座');D(`今晚換${n}睡前座${F.length?`，${CH[F[0]].n}去睡床`:''}。反應照個性。${night(G)?'還沒有睡著。':'現在還沒到晚上，只是先說好。'}`)}break}
@@ -285,11 +290,11 @@ function turn(s0,raw,lastAI){G=JSON.parse(JSON.stringify(s0));gain={};chip=[];di
  case'near':{const L=LV[me().k];like(5);D(G.rel[ti()]>=L.th-8?`參考這個反應演，不要照抄：${L.flirt}`:`${me().n}沒有躲開，讓他坐在旁邊。只到這裡為止。`);break}
  case'tell':{const k=G.crew[ti()];if(G.tl>>k&1){D(`${me().n}早就知道主角從哪裡來，也相信他。`);break}if(G.rel[ti()]<45){D(`${me().n}以為主角在開玩笑，沒有當真。`);break}G.tl|=1<<k;rchip(k,addRel(k,10));D(`主角第一次把祕密告訴${me().n}：他來自另一個沒有末日的世界，開車穿過一條隧道就到了這裡。她的反應（照這個演）：${TELL[me().k]}`);break}
  case'cool':G.hot=0;D(`兩個人停下來，靠在一起休息。${me().n}沒有不高興。還是同一個晚上。`);break;
- case'love':{if(!G.crew.length){D(`${c.n}和他才剛見面，她擋開了，講話很直接。什麼都沒有發生。`);G.lk=Math.max(0,G.lk-4);chip.push('她起了戒心');break}if(ph0=='meet'){D('有別人在場，現在不是時候。');break}const tr=lovers();if(tr.length>1&&(G.hot==2||TRI.test(t))){const st=G.hot!=2;G.hot=2;if(!G.lv){G.lv=1;add('hp',5);tr.forEach(k=>{G.fi|=1<<k;rchip(k,addRel(k,4))})}D(`${st?`${names(tr)}對看了一眼，燈是她們一起關的。三個人事先談好了，都清醒、都願意。這是親密場景。`:`還在親密場景裡，${names(tr)}都願意。接著剛才的地方往下寫，不要重來。`}兩個人的個性、說話和反應要分得清楚。${tr.map(k=>CH[k].n+'的習慣：'+CH[k].love).join('')}`);mood='親密場景可以直接具體地寫，一次只推進一小段，不寫到天亮，不安排別人打斷。';break}
+ case'love':{if(!G.crew.length){D(`${c.n}和他才剛見面，她擋開了，講話很直接。什麼都沒有發生。`);G.lk=Math.max(0,G.lk-4);chip.push('她起了戒心');break}if(ph0=='meet'){D('有別人在場，現在不是時候。');break}if(r.bath&&!G.hot&&(G.ws||G.w<3)){D(G.ws?`今天已經洗過澡了，水要省著用。${me().n}的反應照她的個性。`:'水不夠燒一鍋洗澡水，今天洗不成。');break}const tub=()=>{if(!r.bath||G.ws||G.w<3)return;G.ws=1;add('w',-3);add('hp',3);D('地點是車上的淋浴間：空間很小，熱水只夠用一陣子。')};const tr=lovers();if(tr.length>1&&(G.hot==2||TRI.test(t))){const st=G.hot!=2;G.hot=2;tub();if(!G.lv){G.lv=1;add('hp',5);tr.forEach(k=>{G.fi|=1<<k;rchip(k,addRel(k,4))})}D(`${st?`${names(tr)}對看了一眼，燈是她們一起關的。三個人事先談好了，都清醒、都願意。這是親密場景。`:`還在親密場景裡，${names(tr)}都願意。接著剛才的地方往下寫，不要重來。`}兩個人的個性、說話和反應要分得清楚。${tr.map(k=>CH[k].n+'的習慣：'+CH[k].love).join('')}`);mood='親密場景可以直接具體地寫，一次只推進一小段，不寫到天亮，不安排別人打斷。';break}
   const i=ti(),k=G.crew[i],L=LV[me().k];
   if(!ready(i)){rchip(k,addRel(k,-2));D(`太快了。${me().n}還沒有準備好，照她的個性把他擋下來，但沒有真的生氣。只到這裡為止。`);break}
-  const f1=!(G.fi>>k&1),st=!G.hot;G.hot=1;if(!G.lv){G.lv=1;G.fi|=1<<k;add('hp',5);rchip(k,addRel(k,f1?12:6));if(G.crew.length>1&&!flag(4)){const j=G.crew.filter(x=>x!=k&&relOf(x)>=60);if(j.length)rchip(j[0],addRel(j[0],-3));const b=j.find(x=>relOf(x)>=75);if(b!=null&&relOf(k)>=75&&ph0=='camp'&&!flag(64)&&!G.q.length)G.q.push('R'+k+b)}}
-  D(`${st?me().n+'也想要，沒有拒絕。這是親密場景，兩個人都清醒、都願意'+(f1?'，這是他們的第一次':'')+'。':'還在親密場景裡，兩個人都願意。'}${st?`開場照這個演：${f1?L.first:L.again}`:'接著剛才的地方往下寫，不要重來。'}她的習慣：${me().love}`);mood='親密場景可以直接具體地寫，一次只推進一小段，不寫到天亮，不安排別人打斷。';break}
+  const f1=!(G.fi>>k&1),st=!G.hot;G.hot=1;tub();if(!G.lv){G.lv=1;G.fi|=1<<k;add('hp',5);rchip(k,addRel(k,f1?12:6));if(G.crew.length>1&&!flag(4)){const j=G.crew.filter(x=>x!=k&&relOf(x)>=60);if(j.length&&!G.S[8])rchip(j[0],addRel(j[0],-3));const b=j.find(x=>relOf(x)>=75);if(b!=null&&relOf(k)>=75&&ph0=='camp'&&!flag(64)&&!G.q.length)G.q.push('R'+k+b)}}
+  D(`${st?me().n+'也想要，沒有拒絕。這是親密場景，兩個人都清醒、都願意'+(f1?'，這是他們的第一次':'')+'。':'還在親密場景裡，兩個人都願意。'}${st?`開場照這個演：${f1?L.first:L.again}`:'接著剛才的地方往下寫，不要重來。'}她的習慣：${me().love}${st&&!r.bath&&G.S[8]&&G.crew.length>1?'隔間拉門已經拉上，外面的人當作沒聽到，他們得壓低聲音。':''}`);mood='親密場景可以直接具體地寫，一次只推進一小段，不寫到天亮，不安排別人打斷。';break}
  default:D(G.ph=='end'||G.ph=='over'?'結局之後的日常片段，照玩家說的演，不安排新的危險。':G.ph=='ev'?`這一句沒有改變局面。在場的人照情況回應，事情還沒有解決。眼前的事：${evt(G).x}`:r.claim?'這一句不改變任何事情：沒有得到東西，沒有新的人出現。':'他做得到就照做，演出環境和人的反應。沒有憑空多出物資，沒有新的人出現。他送出或用掉了什麼、她對他的看法變了，用 rvs 回報。');if(G.ph=='ev')stay='停在主角還要決定怎麼做的時候。'}
  if(r.claim.includes('got')&&!(r.a=='seek'))no.push('玩家說自己拿到了東西，那是他以為的。演成看錯、空的、壞的或帶不走，挑一個合理的，一句話帶過。');
  if(r.claim.includes('got')&&r.a=='seek')no.push('玩家說的數量不算數，只有【結果】寫的才是真的。');
@@ -309,7 +314,7 @@ const LEN=[['500～700','700～1000','900～1300','1000～1500','300～500'],['8
 const size=(p,a,b,t)=>G.fin&&!b.fin||G.ph=='over'&&p!='over'?3:G.hot&&a=='love'?2:G.ph=='ev'||p=='ev'||G.ph=='meet'&&p!='meet'||['join','swap','tell','trunk','pick','look'].includes(a)?1:a=='free'&&t.replace(/[^\u4e00-\u9fffA-Za-z]/g,'').length<4?4:0;
 /* 上一則 AI 有沒有多給東西。只抓「拿到＋物資」的句子，和上一回合的結果比 */
 function check(s,ai){if(!ai||!ai.t||ai.chip==null)return'';const gave=k=>new RegExp(NM[k]+' \\+|途中也找到[^　]*'+NM[k]).test(ai.chip+' '+(ai.got||'')),bad=[];
- ai.t.split(/[。！？\n]/).forEach(x=>{if(/沒有|空的|像|以為|不(是|能|夠)|如果|要是|「|只剩|找不到|她|他|行李|袋|帶來/.test(x)||CH.some(c=>x.includes(c.n)))return;RES.forEach(([k,re])=>{if(re.test(x)&&/(找到|撿到|搬(上|回|進)|裝滿|加滿|灌進|塞進(後車廂|車)|收進)/.test(x)&&!gave(k)&&!bad.includes(NM[k]))bad.push(NM[k])})});return bad.join('、')}
+ ai.t.split(/[。！？\n]/).forEach(x=>{if(/熱水|洗澡|淋浴/.test(x)&&!/桶|瓶|箱水/.test(x))return;if(/沒有|空的|像|以為|不(是|能|夠)|如果|要是|「|只剩|找不到|她|他|行李|袋|帶來/.test(x)||CH.some(c=>x.includes(c.n)))return;RES.forEach(([k,re])=>{if(re.test(k=='w'?x.replace(/水箱/g,''):x)&&/(找到|撿到|搬(上|回|進)|裝滿|加滿|灌進|塞進(後車廂|車)|收進)/.test(x)&&!gave(k)&&!bad.includes(NM[k]))bad.push(NM[k])})});return bad.join('、')}
 /* ---------- AI 回覆後：審核它提議的變化。每次都從同一份狀態重算，重說、回溯不會重複入帳 ---------- */
 const KEY={油:'f',水:'w',食物:'e',食:'e',零件:'p',藥:'m',f:'f',w:'w',e:'e',p:'p',m:'m'},FIND={f:5,w:2,e:2,p:2,m:1},LOSE={f:5,w:3,e:3,p:3,m:1};
 const clean=t=>String(t&&typeof t=='object'?t.name||t.text||'':t==null?'':t).replace(/[〔〕【】\[\]<>|｜／"'`\s]/g,'').slice(0,24);
@@ -511,6 +516,42 @@ const CROWD=[
  ['開大燈，按喇叭','fight',.7,'兩個人影丟下東西就跑。',{e:4,p:2},'他們沒有跑，還砸了大燈。',{car:-10}]]]];
 NIGHT.push(...CROWD);
 
+// 車內改裝才有的夜晚。第一格是需要的改裝：wash 淋浴間　bunk 上下鋪　door 隔間拉門　awn 遮雨棚。只有劇情面板用
+const HOME=[
+['wash',1,'忘了拿毛巾','水聲停了。淋浴間的門開了一條縫，{a}只伸出一隻手：「毛巾。……不准笑。」',[
+ ['轉過頭，把毛巾遞過去','',null,'毛巾被抽走了。過了幾秒，門後傳來一句很小聲的「你還真的沒看」。',{relA:8}],
+ ['把自己的襯衫一起遞過去','',null,'她出來時穿著那件襯衫，頭髮還在滴水，袖子長得蓋住了手。她沒有說什麼時候要還。',{relA:10,tease:1}],
+ ['問她要拿什麼來換','',null,'門後安靜了一下。「你開價。」她的耳朵從門縫裡看得到，是紅的。',{relA:7,tease:1}]]],
+['wash',2,'最後一鍋熱水','熱水只夠再燒一鍋。{a}和{b}都還沒洗，兩個人都說對方先，說了三次。',[
+ ['讓{a}先洗','',null,'{a}洗得很快，出來時還替{b}留了半鍋。',{relA:6,relB:1,w:-1}],
+ ['讓{b}先洗','',null,'{b}洗得很快，出來時還替{a}留了半鍋。',{relA:1,relB:6,w:-1}],
+ ['提議她們一起洗，比較省水','',null,'兩個人對看一眼，一起進去了。裡面先是一聲尖叫，然後笑了很久，說水跑進眼睛裡了。',{relA:4,relB:4,w:-1}]]],
+['bunk',1,'上鋪探下來的頭','燈關了以後，{a}從上鋪探出頭來，頭髮垂到你的臉旁邊：「你睡了嗎？」',[
+ ['說還沒，陪她聊一下','',null,'她就那樣倒掛著講了半天，講到臉都紅了，說是血衝到頭上的關係。',{relA:9}],
+ ['伸手把她垂下來的頭髮撥回去','',null,'她忽然不說話了。過了一會兒，梯子響了一聲，她爬了下來。',{relA:10,tease:1}],
+ ['閉著眼睛裝睡','',null,'「騙人。」她笑了一聲，躺了回去。上鋪的木板輕輕響了兩下。',{relA:4}]]],
+['bunk',2,'誰睡上鋪','{a}說上鋪比較安靜，{b}說上鋪比較暖。枕頭已經各自丟上去了一個。',[
+ ['叫她們猜拳','',null,'三戰兩勝變成五戰三勝。最後誰贏了，好像已經不重要。',{rel:4}],
+ ['讓{a}睡上鋪','',null,'{a}爬上去，把{b}的枕頭準準地丟回她懷裡。',{relA:6,relB:-2}],
+ ['讓{b}睡上鋪','',null,'{b}爬上去，還探出頭來跟{a}說晚安。',{relA:-2,relB:6}]]],
+['door',2,'拉門關上以後','{a}把隔間拉門拉上，外面的說話聲馬上變小。她靠著門板：「這樣才有辦法好好跟你說句話。」',[
+ ['問她想說什麼','',null,'她想了很久，說的其實是一件很小的事。可是看得出來，她忍了好幾天。',{relA:11}],
+ ['先不說話，在她旁邊坐下','',null,'她把肩膀靠過來。隔著一片門板，外面有人在笑，聽起來離得很遠。',{relA:9,tease:1}],
+ ['把門留一條縫','',null,'她笑了：「你怕她們亂想？」話還是說了，只是說得比較小聲。',{relA:4,relB:3}]]],
+['door',2,'門外咳了一聲','拉門裡，你和{a}正在小聲說話。說到一半，外面的{b}很刻意地咳了一聲。',[
+ ['壓低聲音，繼續說','',null,'兩個人的聲音小到要貼著耳朵才聽得見。{a}一邊忍笑，一邊抓著你的手臂。',{relA:9,tease:1}],
+ ['拉開門，叫{b}一起進來','',null,'{b}說她只是喉嚨癢，但還是坐了進來，而且坐在你們中間。',{relA:2,relB:7}],
+ ['隔著門，問{b}是不是感冒了','',null,'門外安靜了三秒。「……對。」{a}把臉埋進枕頭裡，笑到發抖。',{relA:4,relB:3}]]],
+['awn',1,'棚子下的雨','半夜忽然下了一陣雨，打在遮雨棚上，聲音大得要靠很近才聽得到彼此說話。{a}搬了兩張椅子，中間只留一點縫。',[
+ ['坐過去，把毯子分她一半','',null,'她靠過來說了一句話，雨太大，你沒聽清楚。她說沒聽到就算了，頭卻一直靠在那裡。',{relA:11,tease:1}],
+ ['煮一鍋熱湯，叫大家出來','',null,'湯很淡，可是每個人都喝了兩碗。雨停的時候，還沒有人想進去。',{rel:5,e:-1,hp:3}],
+ ['什麼都不說，一起聽雨','',null,'雨下了很久。她後來說，這是她這三年睡前聽過最好的聲音。',{relA:7,hp:3}]]],
+['awn',0,'風要把棚子掀走','起風了。遮雨棚的布被吹得鼓起來，一邊的支架已經離開地面。',[
+ ['爬上去把它綁好','fix',.7,'繩子綁了三圈。風又吹了一個小時，棚子動也沒動。',{rel:4},'支架彈回來打在肩膀上，棚子最後還是收了下來。',{hp:-6}],
+ ['叫大家一起拉住','',null,'每個人抓著一個角，被風拉得東倒西歪，叫得比風還大聲。',{rel:5},'',{},'crew'],
+ ['先把棚子收起來','',null,'棚子捲回車頂邊。外面呼呼地吹，車裡很安靜。',{}]]]];
+NIGHT.push(...HOME);
+
 // 專屬劇情：每人兩段。選項格式同 events.js，第 9、10 格是給 AI 記住的一句話（成功／失敗）
 const ARC={
 mechanic:{free:'方茉不再見到廢車就停下來。她要找的那一台，已經找到了。',end:'方茉在新的工具牆上掛了兩支扳手，一支刻著她的名字。',a:[
@@ -628,4 +669,4 @@ const GUNT={'找出動手腳的人':['對涵洞開一槍','槍聲在涵洞裡響
 const QUIET=['摸過去偷一點油','先繞著附近查一圈','今晚就摸進去'];
 
 setData([{"k":"mechanic","n":"方茉","a":28,"j":"維修工","bg":"gas","sit":"她把自己反鎖在加油站的維修間，隔著鐵門問你開什麼車。","line":"這台是六輪的？別走，讓我看一眼底盤。","help":"停車過夜時修好一處車損","cost":"看到廢車就想停下來拆零件，常拖慢行程","ch":"嘴快、手巧、受不了別人亂開車。緊張時會一直講車。","sec":"她的師父是被她修好的車載走的，那群人就是掠奪者。","love":"嘴上不饒人，其實很容易害羞。習慣用修車當藉口跟你獨處。","again":"加油站被燒了。她背著工具箱走在路肩，看到你的車，先看輪胎才看你。","part":"把備用零件和修車筆記留給你","look":"紅色短髮、臉上有雀斑，綠色連身工作服、工具腰帶、半指手套"},{"k":"doctor","n":"許靜言","a":32,"j":"醫生","bg":"ruins","sit":"她在倒塌的醫院裡守著一個快不行的病人，請你等她一小時。","line":"我可以跟你走，但要先陪他到最後。","help":"傷病恢復變快，重傷也有機會救回來","cost":"遇到傷者一定要救，藥用得快","ch":"冷靜、講話簡短，累了也不說。把每個沒救回來的人記在本子上。","sec":"撤離那天她鎖上了隔離病房的門，裡面還有人活著。","love":"很慢才卸下防備。真正放鬆的時候，會摘下眼鏡靠過來。","again":"病人走了，她一個人在路邊挖坑。鏟子是壞的。","part":"留下一包急救用品","look":"黑髮低馬尾、圓框眼鏡，灰色外套、白上衣，斜背紅色急救包，不穿白袍"},{"k":"hunter","n":"艾琳","a":30,"j":"獵人","bg":"road","sit":"她站在路中間攔車，肩上扛著一頭剛獵到的鹿，要用肉換一段路。","line":"載我到下一個水源，這頭鹿分你一半。","help":"每站多帶回食物；裝了機車架可以先去探路","cost":"不喜歡人多，車上滿員時會待在車外過夜","ch":"話少、直接、觀察力強。相信腳印多過相信人。","sec":"她在找失散的姊姊，線索斷在一個掠奪者據點。","love":"不會調情，喜歡就直說。習慣背靠著你睡。","again":"她受了傷，還是自己拔了箭。這次她沒有開條件。","part":"教你認水源，下一站的水比較好找","look":"金色長辮、曬黑的皮膚，棕色皮外套、米色圍巾，背著長弓"},{"k":"soldier","n":"秦嵐","a":34,"j":"前軍官","bg":"storm","sit":"沙塵暴裡有手電筒的光，閃著求救訊號。她護著一箱封死的東西。","line":"箱子的事別問。其他的，我聽你的。","help":"戰鬥更強，守夜時不會被偷襲","cost":"有人在追她，隔幾站就會有追兵","ch":"紀律嚴、反應快，很少笑。會不自覺把大家排進輪班表。","sec":"箱子裡是撤離名單。她負責決定誰能上車，也簽掉了自己家人。","love":"在你面前也習慣先報備。願意把控制權交給你，是她最大的信任。","again":"箱子不見了，她身上多了繃帶。追兵比上次更近。","part":"留給你一把槍和兩個彈匣","look":"齊耳黑短髮，軍綠色野戰外套、黑色背心、軍靴"},{"k":"radio","n":"林聽雨","a":27,"j":"前電台主播","bg":"rain","sit":"收音機裡的聲音越來越清楚，她就在前面那座亮著燈的發射站。","line":"真的有人聽到……我講了兩百多天，你是第一個來的。","help":"提早知道後面兩站會遇到什麼","cost":"每晚要廣播，耗電，也可能引來別人","ch":"溫柔、愛聊天，怕安靜。會替每個人點一首歌。","sec":"她早就知道沒有人會回應，節目裡的聽眾來信都是自己寫的。","love":"會先用聲音靠近你。關燈以後話反而變少。","again":"節目停播三天了。你在路上找到她，她嗓子啞了，抱著一箱錄音帶。","part":"之後偶爾能從收音機聽到她替你報路況","look":"棕色及肩捲髮，黃色針織外套、深色高領，脖子上掛著白色耳罩耳機"},{"k":"trucker","n":"高敏","a":36,"j":"貨車司機","bg":"road","sit":"她的貨車翻在路邊，人坐在車頂喝酒，說油箱還有半桶，看你要不要。","line":"車死了，我還沒。你那個換檔聲我聽了就難受，讓開。","help":"油耗少 15%，被追趕時更容易甩掉","cost":"會跟你搶方向盤；有酒就喝","ch":"豪爽、重義氣、大嗓門。開了十八年車，沒有丟過一件貨。","sec":"車上最後一批貨是疫苗，她遲到了一天。","love":"主動、愛逗你，被認真對待時反而會慌。","again":"她搭上別人的車，又跟人家打了一架下車，正豎著拇指等你。","part":"把半桶油送給你","look":"深色皮膚、高馬尾、紅色圓點頭巾，無袖牛仔背心、手臂結實"},{"k":"inn","n":"孟婉","a":38,"j":"旅館老闆娘","bg":"camp","sit":"林子邊有一鍋熱湯，她替每個路過的人留一碗，自己的那碗總是最少。","line":"先坐下來吃，吃飽再決定要不要相信我。","help":"食物消耗少三成，全車心情變好","cost":"心軟，會把食物分給陌生人","ch":"溫暖、會照顧人，記得每個人的口味。生氣時不說話，只是把碗放得很重。","sec":"她的旅館收留過一群客人，其中一個半夜開了門，讓掠奪者進來。","love":"成熟、體貼，會把你照顧得離不開她。希望有一次換你照顧她。","again":"鍋子還在，湯是空的。她把最後一份給了別人，自己餓了兩天。","part":"替你準備三天份的食物","look":"深棕髮低馬尾，紅褐色襯衫、米色圍裙、長裙"},{"k":"smuggler","n":"莎夏","a":29,"j":"黑市商人","bg":"gas","sit":"她把加油站的油全買下來了，正坐在油桶上數瓶蓋，價錢隨她開。","line":"油我有，路我熟。你缺的是一個會說謊的人。","help":"交易價格更好，能買到少見的零件","cost":"到處欠債，債主會找上門；她說的話要打折聽","ch":"聰明、圓滑、愛試探人。從不承認自己做了好事。","sec":"她賺的錢都拿去買一個地方的入境名額，名額只有一個。","love":"擅長調情，卻把真心當成弱點。真的動心時會先躲你。","again":"她被債主扣在路邊當人質，看到你還能笑著打招呼。","part":"給你一張標了油庫的地圖","look":"淡金色長直髮，深藍綠色長風衣、黑色長靴、半指手套"},{"k":"botanist","n":"顧青禾","a":31,"j":"植物學者","bg":"camp","sit":"她在溪邊搭了小溫室，問你車上能不能放得下十二盆苗。","line":"人可以不載，苗請你一定要載走。","help":"每天多得到一些水和蔬菜","cost":"苗箱佔 60 kg，天氣差時會枯","ch":"安靜、有耐心、有點天然呆。替每一盆苗取名字，記得比人名還清楚。","sec":"其中一盆是能在污染土裡長的麥子，有人願意為它殺人。","love":"反應慢半拍，明白之後非常認真。會想一直黏著你。","again":"溫室被踩爛了，她懷裡只剩一盆，還是先問你有沒有喝水。","part":"送你一盆小番茄","look":"黑髮馬尾、夾著一片綠葉，淺綠襯衫、雨靴，斜背裝著幼苗的帆布包"},{"k":"raider","n":"韓緋","a":33,"j":"前掠奪者頭目","bg":"ruins","sit":"她被自己的手下綁在路燈上，叫你別多管閒事，血已經流到鞋子裡。","line":"解開我，你會後悔。不解開，你晚上會睡不著。","help":"多數掠奪者會讓路，威嚇更容易成功","cost":"聚落不歡迎她，其他同行者也會提防","ch":"驕傲、狠、講信用。說出口的話一定做到，包括威脅。","sec":"手下背叛她，是因為她下令不准再搶有孩子的車。","love":"好勝，什麼都想贏你。只有在沒人看見時才肯示弱。","again":"她自己掙脫了，正一個人追殺背叛她的人，問你要不要讓路。","part":"告訴你一條沒有人設卡的小路","look":"暗紅色長髮、眼神銳利，黑色鉚釘皮衣、暗紅圍巾、膝蓋破洞的黑褲"}],LOVE);
-return{opts,parts,preview,view,line,bond,person,evInfo,FIN,ready:(s,i)=>{G=s;return ready(i)},seats:s=>{G=s;return seats()},most:s=>{G=s;return most()},front:s=>{G=s;return front()},LEN,PRT,WPN,DST,NM,cap:(s,k)=>k=='f'&&s.S[4]==1?140:CAP[k]}})();
+return{opts,parts,preview,view,line,bond,person,evInfo,FIN,ready:(s,i)=>{G=s;return ready(i)},seats:s=>{G=s;return seats()},most:s=>{G=s;return most()},front:s=>{G=s;return front()},LEN,PRT,WPN,DST,NM,cap:(s,k)=>k=='f'&&s.S[4]==1?140:k=='w'&&s.S[5]==1?80:CAP[k]}})();
