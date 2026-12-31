@@ -29,7 +29,7 @@ var busyAt=0;function hint(){var v=$('in').value;if(!busy)busyAt=0;else if(!busy
 /* ---------- 兩側 ---------- */
 var IC={f:'油',w:'水',e:'食物',p:'零件',m:'藥',hp:'體力',car:'車況'};
 function side(){var s=S;$('when').textContent=RV.line(s);var r=$('res');r.textContent='';Object.keys(IC).forEach(function(k){var n=(s.crew.length+1)*3,x=mk(r,'span',IC[k],s[k]<({f:20,w:n,e:n,p:0,m:0,hp:40,car:40})[k]?'lo':'');mk(x,'b',s[k])});if(s.wp&1){var x=mk(r,'span','子彈');mk(x,'b',s.am)}
- var ps=RV.parts(s),can=['wild','stn','camp','route'].indexOf(s.ph)>=0;$('binfo').textContent='零件 '+s.p+'。'+(can?'按下去會變成你說的一句話，也可以自己打字說要裝什麼。':'現在不方便動車子。');var g=$('build');g.textContent='';ps.forEach(function(p){var b=mk(g,'button',p.n);mk(b,'small',p.on?'已裝上':p.at+'，零件 '+p.cost);mk(b,'small',p.need&&!p.on?p.need:p.use);b.disabled=busy||p.on||!p.ok;b.onclick=function(){say(p.say)}});
+ var ps=RV.parts(s).concat(RV.paintPart(s)),can=['wild','stn','camp','route'].indexOf(s.ph)>=0;$('binfo').textContent='零件 '+s.p+'。'+(can?'按下去會變成你說的一句話，也可以自己打字說要裝什麼。':'現在不方便動車子。');var g=$('build');g.textContent='';ps.forEach(function(p){var b=mk(g,'button',p.n);mk(b,'small',p.on?'已裝上':p.at+'，零件 '+p.cost);mk(b,'small',p.need&&!p.on?p.need:p.use);b.disabled=busy||p.on||!p.ok;b.onclick=function(){say(p.say)}});
  g=$('fix');g.textContent='';var b=mk(g,'button','修車');mk(b,'small','零件 2');b.disabled=busy||s.p<2||s.car>=100;b.onclick=function(){say('我修一下車子。')};b=mk(g,'button','包紮');mk(b,'small','藥 1');b.disabled=busy||!s.m||s.hp>=100;b.onclick=function(){say('我幫自己包紮，用一份藥。')};
  g=$('crew');g.textContent='';if(!s.crew.length)mk(g,'p','只有你一個人。');s.crew.forEach(function(k,i){var c=RV.person(k);per(g,c,RV.bond(s.rel[i])+(RV.ready(s,i)?'，願意更進一步':''),s.rel[i],'能幫上：'+c.help,RV.front(s).indexOf(k)>=0?'今晚輪到她睡前座':'')});
  $('metb').hidden=s.ph!=='meet';g=$('met');g.textContent='';if(s.ph==='meet'){var c=RV.person(s.who);per(g,c,s.met[s.who]===1?'之前遇過':'剛遇到',null,'能幫上：'+c.help,'要承擔：'+c.cost.replace(/佔 60 kg/,'很重'))}
@@ -47,7 +47,7 @@ addEventListener('message',function(e){var d=e.data;if(!d)return;if(e.source===c
  if(d.t==='note'){note=d.s;busy=false;sent='';if(d.back&&!$('in').value)$('in').value=d.back;ops();stream(true);hint();return}
  if(d.t==='busy'){busy=d.on;hint();return}
  if(d.t!=='state')return;D=d;if(d.busy)note='';busy=d.busy||sentAt&&Date.now()-sentAt<1500;if(!d.busy&&busy)setTimeout(function(){busy=D.busy;all()},1600);S=d.s;all()});
-function all(){if(!busy)sent='';if(S&&S.ph!==ph){ph=S.ph;inn=null;$('inn').textContent=RV.view(S,null).V?'看車外':'看車內'}if(S){side();lens();paint()}ops();stream();hint()}
+var pt0=null;function all(){if(!busy)sent='';if(S&&S.ph!==ph){ph=S.ph;inn=null;$('inn').textContent=RV.view(S,null).V?'看車外':'看車內'}if(S&&S.pt!==pt0){if(pt0!=null&&S.pt){inn=false;$('inn').textContent='看車內'}pt0=S.pt}if(S){side();lens();paint()}ops();stream();hint()}
 $('go').onclick=function(){var t=$('in').value;if(busy||!S)return;$('in').value='';say(t)};
 $('in').oninput=function(){note='';hint()};$('in').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();$('go').onclick()}};
 /* 手機鍵盤跳出來時收起車子，把空間讓給劇情 */

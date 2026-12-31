@@ -13,7 +13,7 @@ for(const p of C.parts(at('wild',{p:20,S:[0,0,0,0,0,1]}))){A.equal(k(at('wild',{
 // 舊存檔碼接得上
 {const h=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)},t='3.8.5.1.1.v.c.d.2.2.2s.2s.0.4.00000.4.0.1.1.0-1l.abc.0.45.0.0.0.4.0',o=C.dec(t+'.'+h(t));A.equal(o.ph,'route');A.equal(o.rt.length,3);A.deepEqual(o.crew,[0]);A.equal(C.dec(t+'.zz'),null)}
 // 每件事、每個做法都跑得完
-const EVS=['C','B','F','D','T','G0','R01','X0','X1'].concat(...[0,1,2,3,4,5].map(p=>[0,1,2,3].map(j=>'L'+p+j)),[...'0123456789abcdefghijkl'].map(i=>'N'+i),...[0,1,2,3,4,5,6,7,8,9].map(i=>['A'+i+'1','A'+i+'2']));
+const EVS=['C','B','F','D','T','G0','R01','X0','X1'].concat(...[0,1,2,3,4,5].map(p=>[0,1,2,3].map(j=>'L'+p+j)),[...'0123456789abcdefghijklmnop'].map(i=>'N'+i),...[0,1,2,3,4,5,6,7,8,9].map(i=>['A'+i+'1','A'+i+'2']));
 for(const ev of EVS)for(let j=0;j<4;j++)for(let r=1;r<9;r++){const a=ev[0]=='A'?+ev[1]:0,b=a?0:1,s=at('ev',{ev,bk:ev[0]=='N'?'wild':'stn',crew:[a,b],rel:[80,80],fv:[0,0],ea:a,eb:b,r:r*77777,stop:6,ds:3,ni:1,wp:r%2?1:2,am:r%2?6:0}),o=C.opts(s)[j];if(!o)continue;A(o[0]&&!/[{}]|undefined/.test(o.join()),ev);A(C.preview(s,o[1]).includes('會當成'));const x=C.turn(s,o[1]);A(!/{[ab]}|undefined|NaN/.test(x.brief+x.chip+x.code),ev+x.brief);A(['stn','wild','ev','camp'].includes(x.s.ph),ev+x.s.ph)}
 // 第一章的存檔：玩完的接第二章，途中的照舊
 {const o=C.dec('4.8.k,8,1,1y,g,g,4,2,2s,2s,0,1,2,0,0,0,5,0,2,4,0,0,2,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0.00000.0-1y-0,3-14-0.0.0.0.0.3003000000.0.1y3b3iv');A.equal(o.ph,'route');A.equal(o.end,20);A.equal(o.rt.length,3)}
@@ -65,6 +65,15 @@ let y=C.turn(e('Ne'),'我笑著敲敲門，說毛巾被貓叼走了。');A.equal
 A(/用自己的方式/.test(C.preview(e('Ne'),'我笑著敲敲門，說毛巾被貓叼走了。')));
 const rt=d=>at('route',{stop:8,dst:d,rt:['0201','1310','2201'],crew:[0],rel:[50],fv:[0],to:0});
 for(const [d,t,n]of[[0,'早上我們改去桃源吧，城市不去了。',1],[1,'桃源不去了，改去城市。',0],[0,'我們改去桃源吧。',1],[0,'城市不去了，一直開下去。',2],[1,'不去桃源了，我們去城市。',0],[0,'哪裡都不去，一直開下去吧',2]]){const z=C.turn(rt(d),t);A.equal(z.s.dst,n,t)}A(/另一個地方：郊區的世外桃源/.test(C.turn(rt(0),'我看窗外。').brief))}
+// 第二批：絞盤與撞角二選一、車身彩繪
+{const mk=o=>at('camp',Object.assign({crew:[0,6],rel:[50,40],fv:[0,0],p:20,to:0},o));
+let y=C.turn(mk({S:[0,1]}),'我把絞盤裝到車頭上。');A.equal(y.s.S[1],2);A.equal(y.s.p,15);A(/拆下鋼樑撞角/.test(y.brief));A.equal(k(mk(),'我們裝個絞盤吧。'),'ins');A.equal(k(mk(),'我想裝撞角'),'ins');A.equal(k(mk(),'我用絞盤把石頭拖開。'),'free');
+y=C.turn(mk(),'我請方茉在車身上畫一幅畫。');A.deepEqual([y.s.pt,y.s.pb,y.s.p,y.s.rel[0]],[1,1,18,56]);A(/長了翅膀的扳手/.test(y.brief)&&/車身畫上/.test(y.chip));const d=C.dec(y.code);A.deepEqual([d.pt,d.pb],[1,1]);A.equal(C.view(d).pt,1);
+let z=C.turn(y.s,'請孟婉在車上畫點東西。');A.deepEqual([z.s.pt,z.s.pb,z.s.p],[7,65,16]);A(/方茉畫的那幅被蓋掉/.test(z.brief));A.equal(C.turn(z.s,'換方茉來畫一幅。').s.pt,1);A.equal(C.turn(z.s,'換方茉來畫一幅。').s.rel[0],z.s.rel[0],'同一個人第二次畫不再加好感');A.equal(C.turn(z.s,'請孟婉在車上畫點東西。').s.p,16);
+for(const [t,a]of[['我們來彩繪車身！','paint'],['「要不要在車上畫畫？」','chat'],['我跟她說我的計畫，她點點頭。','chat'],['我看著車身上的畫。','free'],['我在地圖上畫一條線。','free']])A.equal(k(mk(),t),a,t);
+A.equal(C.turn(mk({crew:[],rel:[],fv:[]}),'我在車身上畫一幅畫。').s.pt,0);A.equal(C.turn(mk({p:1}),'我請方茉在車身上畫一幅畫。').s.pt,0);
+A.equal(C.paintPart(mk()).say,'我請方茉在車身上畫一幅畫。');A(/孟婉/.test(C.paintPart(y.s).say));A(!C.paintPart(mk({crew:[],rel:[],fv:[]})).ok);A.equal(C.ART.length,10);
+const g=o=>{const e=C.opts(at('ev',Object.assign({ev:'Nm',bk:'camp',ea:0,eb:6,crew:[0,6],rel:[50,40],fv:[0,0]},o)))[0][2];return+e.match(/\d+/)[0]};A(g({S:[0,2]})>g({S:[0,0]}))}
 // 篇幅
 A(/約 700 字，不少於 500/.test(C.turn(mk(1),'我看窗外。').brief));A(/約 1100 字，不少於 800/.test(C.turn(mk(1,{ln:1}),'我看窗外。').brief));A(/約 1500 字，不少於 1000/.test(x.brief));A(/約 1300 字/.test(C.turn(mk(1,{hot:1,lv:1}),'我慢慢吻她。').brief));A(/約 1000 字/.test(C.turn(at('stn',{mt:1,left:2,stop:3}),'我去找水。').brief))}
 A(/約 500 字，不少於 300/.test(C.turn(at('camp',{crew:[7],rel:[30],fv:[0]}),'嗯。').brief));
