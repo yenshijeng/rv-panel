@@ -1,6 +1,6 @@
 <!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>車</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#1d1a17}#v{position:absolute;inset:0;overflow:hidden}#st{position:absolute;left:0;width:100%;aspect-ratio:1344/768;transition:top .5s,transform .5s}#st>img,#car img{position:absolute;left:0;top:0;width:100%}#car{position:absolute;inset:0}.p{position:absolute;transition:opacity .4s}.p img{position:relative;width:100%;display:block}.p.u{overflow:hidden}#cab{position:absolute;overflow:hidden;clip-path:polygon(3% 2%,85% 0,100% 100%,0 100%)}#cab img{position:absolute;height:auto}</style>
-<div id="v"><div id="st"></div></div><script src="../js/art.js?v=2"></script><script>
+<div id="v"><div id="st"></div></div><script src="../js/art.js?v=3"></script><script>
 const W=1344,H=768,st=document.getElementById('st'),HOST='https://lunatalk.ai',NF='brightness(.4) saturate(.75) hue-rotate(8deg)';
 const CF={road:'none',ruins:'brightness(.88) saturate(.85)',gas:'brightness(1.02) sepia(.08)',rain:'brightness(.5) saturate(.75) hue-rotate(8deg)',camp:'brightness(.55) saturate(.9)',campday:'brightness(.92)',gate:'brightness(.9) sepia(.1)',haven:'none',home:'brightness(.62) saturate(.85)',storm:'brightness(.86) sepia(.32)',tunnel:'none'};
 for(const k of['gate','haven','home','campday'])I['bg_'+k]='../img/bg_'+k+'.webp';
