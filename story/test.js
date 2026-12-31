@@ -57,6 +57,14 @@ A.deepEqual([C.seats(mk(1,{S:[0,0,0,0,0,0,0,1]})),C.most(mk(1,{S:[0,0,0,0,0,0,0,
 A(C.parts(mk(6,{S:[2,0,0,0,0,0,0,1]})).find(p=>p.n=='太陽能板').ok);A(!C.parts(mk(6,{S:[2]})).find(p=>p.n=='太陽能板').ok);
 A.equal(C.turn(mk(1,{S:[0,0,0,0,0,0,0,0,0,1]}),'我去睡了，天亮再說。').s.hp-C.turn(mk(1),'我去睡了，天亮再說。').s.hp,3);
 A.equal(C.check(C.fresh(),{t:'他把熱水灌進水桶，淋浴間裝滿了蒸氣。',chip:'水 −3'}),'')}
+// 真站抓到的：句子裡有「不」、溫馨的夜晚用自己的方式回應、改道時順口說原本的不去了
+{const e=(c,o)=>at('ev',Object.assign({ev:c,bk:'wild',ea:0,eb:4,crew:[0,4],rel:[80,60],fv:[0,0],to:0,S:[0,0,0,0,0,1,1,1,1,1]},o)),rd=(s,t)=>C.read(JSON.parse(JSON.stringify(s)),t);
+let r=rd(e('Ne'),'我把自己的襯衫跟毛巾一起遞過去，轉過頭不看。');A.deepEqual([r.a,r.i],['opt',1]);A.notEqual(rd(e('Ne'),'我不要把毛巾遞過去。').a,'opt');
+r=rd(e('Ne'),'我不把毛巾給她，故意逗她。');A.notEqual(r.a,'opt');
+let y=C.turn(e('Ne'),'我笑著敲敲門，說毛巾被貓叼走了。');A.equal(y.kind,'own');A.equal(y.s.ev,'');A.equal(y.s.ph,'wild');A.equal(y.s.hp,e('Ne').hp);A.equal(y.s.rel[0],83);A.equal(rd(e('Ne'),'「妳要哪一條？」').a,'free');A.equal(rd(e('N0'),'我坐著發呆唱歌。').a,'free');
+A(/用自己的方式/.test(C.preview(e('Ne'),'我笑著敲敲門，說毛巾被貓叼走了。')));
+const rt=d=>at('route',{stop:8,dst:d,rt:['0201','1310','2201'],crew:[0],rel:[50],fv:[0],to:0});
+for(const [d,t,n]of[[0,'早上我們改去桃源吧，城市不去了。',1],[1,'桃源不去了，改去城市。',0],[0,'我們改去桃源吧。',1],[0,'城市不去了，一直開下去。',2],[1,'不去桃源了，我們去城市。',0],[0,'哪裡都不去，一直開下去吧',2]]){const z=C.turn(rt(d),t);A.equal(z.s.dst,n,t)}A(/另一個地方：郊區的世外桃源/.test(C.turn(rt(0),'我看窗外。').brief))}
 // 篇幅
 A(/約 700 字，不少於 500/.test(C.turn(mk(1),'我看窗外。').brief));A(/約 1100 字，不少於 800/.test(C.turn(mk(1,{ln:1}),'我看窗外。').brief));A(/約 1500 字，不少於 1000/.test(x.brief));A(/約 1300 字/.test(C.turn(mk(1,{hot:1,lv:1}),'我慢慢吻她。').brief));A(/約 1000 字/.test(C.turn(at('stn',{mt:1,left:2,stop:3}),'我去找水。').brief))}
 A(/約 500 字，不少於 300/.test(C.turn(at('camp',{crew:[7],rel:[30],fv:[0]}),'嗯。').brief));
