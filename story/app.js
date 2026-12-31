@@ -21,23 +21,25 @@ function stream(force){var b=$('st'),keep=b.scrollTop,L=D.items.slice(),lu=L.fil
   if(i===L.length-1&&!busy){if(D.got&&D.got.length)mk(a,'div',D.got.join('　'),'got');if(i>0){var rd=mk(a,'button','重說','redo');rd.onclick=function(){if(rd.dataset.ok){rd.disabled=true;busy=true;post({t:'redo'});ops();hint();return}rd.dataset.ok=1;rd.textContent='確定要換掉這則回覆？再按一次';setTimeout(function(){if(rd.isConnected&&!rd.disabled){delete rd.dataset.ok;rd.textContent='重說'}},5000)}}}});
  if(busy)mk(b,'p','…','none');if(force)away=false;if(away)b.scrollTop=keep;else end()}
 /* ---------- 選項 ---------- */
-function ops(){var o=$('ops');o.textContent='';$('go').disabled=busy||!S;if(!S)return;
+function ops(){var o=$('ops');o.textContent='';o.scrollLeft=0;$('go').disabled=busy||!S;if(!S)return;
  RV.opts(S).forEach(function(x){var b=mk(o,'button',x[0]);if(x[2])mk(b,'small',x[2]);b.disabled=busy;b.onclick=function(){say(x[1])}});
  var z=D.items[D.items.length-1];if(z&&z.r==='a'&&!busy)z.b.filter(function(p){return p.k==='btn'}).slice(0,3).forEach(function(p){var b=mk(o,'button',p.t.replace(/^\s*\d+[.、．]\s*/,''),'ai');b.onclick=function(){say(p.s)}});
  }
-var busyAt=0;function hint(){var v=$('in').value;if(!busy)busyAt=0;else if(!busyAt)busyAt=Date.now();if(note)return tip(note,1);if(busy)return tip('等回覆寫完……'+(busyAt&&Date.now()-busyAt>45000?'（有點久，可以回聊天看看）':''));if(!S)return tip('正在讀取進度……');if(v.trim())return tip(RV.preview(S,v));if(D.missed)return tip('上一句沒有附上判定，物資和進度都沒有變，可以再說一次。',1);if(D.no&&D.no.length)return tip('沒有入帳：'+D.no.join('、'));var ev=RV.evInfo(S);tip(ev?'眼前的事：'+ev.t+'。可以按按鈕，也可以打自己的辦法。':S.ph==='end'?'第一章到這裡，第二章還沒開放。想說什麼還是可以繼續聊。':S.ph==='over'?'這一局結束了。想重新開始，請回聊天開新對話。':'')}
+var busyAt=0;function hint(){var v=$('in').value;if(!busy)busyAt=0;else if(!busyAt)busyAt=Date.now();if(note)return tip(note,1);if(busy)return tip('等回覆寫完……'+(busyAt&&Date.now()-busyAt>45000?'（有點久，可以回聊天看看）':''));if(!S)return tip('正在讀取進度……');if(v.trim())return tip(RV.preview(S,v));if(D.missed)return tip('上一句沒有附上判定，物資和進度都沒有變，可以再說一次。',1);if(D.no&&D.no.length)return tip('沒有入帳：'+D.no.join('、'));var ev=RV.evInfo(S);tip(ev?'眼前的事：'+ev.t+'。可以按按鈕，也可以打自己的辦法。':S.ph==='end'?'結局：'+RV.FIN[S.fin]+'。想說什麼還是可以繼續聊'+(S.fin===5?'。':'，也可以把車開回路上。'):S.ph==='over'?'這一局結束了。想重新開始，請回聊天開新對話。':'')}
 /* ---------- 兩側 ---------- */
 var IC={f:'油',w:'水',e:'食物',p:'零件',m:'藥',hp:'體力',car:'車況'};
 function side(){var s=S;$('when').textContent=RV.line(s);var r=$('res');r.textContent='';Object.keys(IC).forEach(function(k){var n=(s.crew.length+1)*3,x=mk(r,'span',IC[k],s[k]<({f:20,w:n,e:n,p:0,m:0,hp:40,car:40})[k]?'lo':'');mk(x,'b',s[k])});if(s.wp&1){var x=mk(r,'span','子彈');mk(x,'b',s.am)}
  var ps=RV.parts(s),can=['wild','stn','camp','route'].indexOf(s.ph)>=0;$('binfo').textContent='零件 '+s.p+'。'+(can?'按下去會變成你說的一句話，也可以自己打字說要裝什麼。':'現在不方便動車子。');var g=$('build');g.textContent='';ps.forEach(function(p){var b=mk(g,'button',p.n);mk(b,'small',p.on?'已裝上':p.at+'，零件 '+p.cost);mk(b,'small',p.use);b.disabled=busy||p.on||!p.ok;b.onclick=function(){say(p.say)}});
  g=$('fix');g.textContent='';var b=mk(g,'button','修車');mk(b,'small','零件 2');b.disabled=busy||s.p<2||s.car>=100;b.onclick=function(){say('我修一下車子。')};b=mk(g,'button','包紮');mk(b,'small','藥 1');b.disabled=busy||!s.m||s.hp>=100;b.onclick=function(){say('我幫自己包紮，用一份藥。')};
- g=$('crew');g.textContent='';if(!s.crew.length)mk(g,'p','只有你一個人。');s.crew.forEach(function(k,i){var c=RV.person(k);per(g,c,RV.bond(s.rel[i])+(RV.ready(s,i)?'，願意更進一步':''),s.rel[i],'能幫上：'+c.help)});
+ g=$('crew');g.textContent='';if(!s.crew.length)mk(g,'p','只有你一個人。');s.crew.forEach(function(k,i){var c=RV.person(k);per(g,c,RV.bond(s.rel[i])+(RV.ready(s,i)?'，願意更進一步':''),s.rel[i],'能幫上：'+c.help,RV.front(s).indexOf(k)>=0?'今晚輪到她睡前座':'')});
  $('metb').hidden=s.ph!=='meet';g=$('met');g.textContent='';if(s.ph==='meet'){var c=RV.person(s.who);per(g,c,s.met[s.who]===1?'之前遇過':'剛遇到',null,'能幫上：'+c.help,'要承擔：'+c.cost.replace(/佔 60 kg/,'很重'))}
- $('trip').textContent=(s.wp?'往'+RV.DST[s.dst]+'。':'還沒決定要去哪裡。')+'第 '+s.stop+' 站，共 20 站，目前開放到第 8 站。車上睡得下 '+RV.seats(s)+' 位。';
+ $('trip').textContent=s.fin?'結局：'+RV.FIN[s.fin]+'。走了 '+s.stop+' 站，'+s.day+' 天。':(s.wp?'往'+RV.DST[s.dst]+'。':'還沒決定要去哪裡。')+(s.end>98?'第 '+s.stop+' 站，沒有終點。':'第 '+s.stop+' 站，終點在第 '+s.end+' 站。')+(s.tun===1?'紀錄本裡記著隧道的位置。':'')+'床睡得下 '+RV.seats(s)+' 位，連前座最多載 '+RV.most(s)+' 位。';
  $('wps').textContent=RV.WPN.filter(function(_,i){return s.wp>>i&1}).join('、')||'空的。';g=$('notes');g.textContent='';if(!s.nt.length)mk(g,'li','還沒有要記的事。','none');s.nt.forEach(function(t){mk(g,'li',t)})}
 function per(g,c,t,v,x1,x2){var p=mk(g,'div',null,'per');if(ART[c.k+'_f']){var m=mk(p,'img');m.src=ART[c.k+'_f'];m.alt=''}var x=mk(p,'div');mk(x,'b',c.n);mk(x,'span',c.a+' 歲，'+c.j);mk(x,'span',t);if(x1)mk(x,'span',x1);if(x2)mk(x,'span',x2);if(v!=null){x.style.flex='1';var r=mk(x,'div',null,'bar');mk(r,'i').style.width=v+'%'}}
 function paint(){if(S)try{car.contentWindow.postMessage(RV.view(S,inn),OWN)}catch(e){}}
 $('inn').onclick=function(){if(!S)return;inn=!RV.view(S,inn).V;$('inn').textContent=inn?'看車外':'看車內';paint()};
+[].forEach.call($('len').children,function(b,i){b.onclick=function(){D.len=i;lens();post({t:'len',v:i})}});
+function lens(){[].forEach.call($('len').children,function(b,i){var on=(D.len||0)===i;b.className=on?'on':'';b.setAttribute('aria-pressed',on);b.textContent=['標準','長'][i];mk(b,'small',RV.LEN[i][0]+' 字起')})}
 /* ---------- 收訊 ---------- */
 var key='',ph='';
 addEventListener('message',function(e){var d=e.data;if(!d)return;if(e.source===car.contentWindow&&d.rvc===1){paint();return}if(e.source!==parent||e.origin!==HOST||parent===window)return;
@@ -45,7 +47,7 @@ addEventListener('message',function(e){var d=e.data;if(!d)return;if(e.source===c
  if(d.t==='note'){note=d.s;busy=false;sent='';if(d.back&&!$('in').value)$('in').value=d.back;ops();stream(true);hint();return}
  if(d.t==='busy'){busy=d.on;hint();return}
  if(d.t!=='state')return;D=d;if(d.busy)note='';busy=d.busy||sentAt&&Date.now()-sentAt<1500;if(!d.busy&&busy)setTimeout(function(){busy=D.busy;all()},1600);S=d.s;all()});
-function all(){if(!busy)sent='';if(S&&S.ph!==ph){ph=S.ph;inn=null;$('inn').textContent=RV.view(S,null).V?'看車外':'看車內'}if(S){side();paint()}ops();stream();hint()}
+function all(){if(!busy)sent='';if(S&&S.ph!==ph){ph=S.ph;inn=null;$('inn').textContent=RV.view(S,null).V?'看車外':'看車內'}if(S){side();lens();paint()}ops();stream();hint()}
 $('go').onclick=function(){var t=$('in').value;if(busy||!S)return;$('in').value='';say(t)};
 $('in').oninput=function(){note='';hint()};$('in').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();$('go').onclick()}};
 /* 手機鍵盤跳出來時收起車子，把空間讓給劇情 */

@@ -71,10 +71,12 @@ function derive(){var m=msgs(),b=busy(),i,s=null,chip='',k=-1;for(i=m.a.length-1
  var us=m.a.filter(isUser),z=us[us.length-1];return{m:m,b:b,s:s,ai:ai,got:got,no:no,noEv:noEv&&!!ai,found:found,missed:!!z&&!dec(tx(z,'.rvs-s'))}}
 function blkTxtAll(m){var c=bodyEl(m).cloneNode(true);[].forEach.call(c.querySelectorAll('pre,.rvs-ev,hc-btn,.hc-st,.thinking-panel,.message-actions,.action-buttons'),function(x){x.remove()});[].forEach.call(c.querySelectorAll('p,div,br,li'),function(x){x.appendChild(doc.createTextNode('\n'))});return c.textContent||''}
 /* ---------- 送出 ---------- */
+/* 篇幅：標準或長。玩家選過就記在這台裝置，也跟著存檔碼走 */
+var LEN=null;try{var l0=localStorage.getItem('rvs_len');if(l0==='0'||l0==='1')LEN=+l0}catch(e){}
 var mine='',pass=false,going=false;
 function judge(t){if(gone||roleNow()!==ROLE||typeof t!=='string'||t===mine)return t;sweep();var c=derive();if(!c.s)return t;
- t=t.split('[[').join('「').split(']]').join('」').replace(/[〔〕]/g,'').replace(/【(結果|不算數|更正|寫法|現在|要去的地方|記事|回報|時空列|同車|眼前的人)】/g,'').replace(/```/g,'');
- var r=turn(c.s,t,c.ai);return O+'〔'+r.code+'〕〔'+r.chip+'〕〔'+(r.s.nt.join('／')||'無')+'〕\n'+r.brief+'\n'+Z+'\n\n'+t}
+ t=t.split('[[').join('「').split(']]').join('」').replace(/[〔〕]/g,'').replace(/【(結果|不算數|更正|寫法|現在|要去的地方|記事|回報|時空列|同車|眼前的人|睡的位置|篇幅)】/g,'').replace(/```/g,'');
+ if(LEN!=null)c.s.ln=LEN;var r=turn(c.s,t,c.ai);return O+'〔'+r.code+'〕〔'+r.chip+'〕〔'+(r.s.nt.join('／')||'無')+'〕\n'+r.brief+'\n'+Z+'\n\n'+t}
 function put(ta,t){Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(ta,t);ta.dispatchEvent(new Event('input',{bubbles:true}))}
 function ship(t,own){var ta=q1('textarea.uni-textarea-textarea'),say=function(x){post({t:'note',s:x,back:own?'':t})};if(!t.trim())return;if(!ta)return say('找不到聊天輸入框，請按「回聊天」看看。');if(going||busy())return say('AI 還在回覆，請稍候。');if(!own&&ta.value.trim()&&ta.value!==mine)return say('原生聊天的輸入框裡有草稿，請先回聊天送出或清掉。');
  var o;try{o=judge(t)}catch(e){window.RVS.err=e.message;o=t}if(o===t)return say('還讀不到目前的進度，這句先沒送出，請稍等再試。');
@@ -93,11 +95,11 @@ function mpage(){return!!(window.LTModel&&LTModel.busyPage())||location.pathname
 function tick(){if(gone)return;var r=roleNow();if(r&&r!==ROLE){dispose();rearm();return}
  var on=!!r&&location.pathname.indexOf('historySelect')<0;root.hidden=!on;if(!on||mpage())return;watch();settle();sweep();if(window.LTModel)LTModel.tick();
  var c=derive(),items=c.m.a.slice(-40).map(function(m,i,a){if(isUser(m)){var d=tx(m,'.rvs-s');return{r:'u',t:uText(m),h:tx(m,'.rvs-c'),x:!d}}if(m.querySelector('.sys-kind-model-error'))return{r:'a',e:1,b:[{k:'p',t:'（AI 這次沒有寫出內容，可以按「重說」。）'}]};return{r:'a',b:parseMsg(m)}}).filter(function(x){return x.r==='u'?x.t:x.b.length});
- var o={t:'state',s:c.s,got:c.got||[],no:c.no||[],noEv:c.noEv,missed:c.missed,busy:c.b||going,items:items},k=JSON.stringify(o);if(k===last)return;last=k;if(ready)post(o);
+ var o={t:'state',len:LEN!=null?LEN:c.s&&c.s.ln||0,s:c.s,got:c.got||[],no:c.no||[],noEv:c.noEv,missed:c.missed,busy:c.b||going,items:items},k=JSON.stringify(o);if(k===last)return;last=k;if(ready)post(o);
  if(c.s){cap.textContent=line(c.s).replace(/｜/g,' ')+'　油'+c.s.f+' 水'+c.s.w+' 食'+c.s.e;if(car)try{car.contentWindow.postMessage(view(c.s),OR)}catch(e){}}}
 function onMsg(e){var d=e.data;if(!d||e.origin!==OR)return;if(car&&e.source===car.contentWindow&&d.rvc===1){last='';return}if(e.source!==frame.contentWindow)return;
  if(typeof d.t==='string'&&d.t.indexOf('model:')===0){if(window.LTModel)LTModel.handle(d);else post({t:d.t==='model:pick'?'model:res':d.t,ok:false,err:'模型切換還沒載入，請稍後再試'});return}
- if(d.rvs!==1)return;if(d.t==='hello'){ready=true;clearTimeout(failT);fail.hidden=true;last='';tick();if(window.LTModel)setTimeout(function(){LTModel.handle({t:'model:cur?'})},600)}else if(d.t==='say')ship(String(d.text||''));else if(d.t==='redo')redo();else if(d.t==='min')setOpen(false)}
+ if(d.rvs!==1)return;if(d.t==='hello'){ready=true;clearTimeout(failT);fail.hidden=true;last='';tick();if(window.LTModel)setTimeout(function(){LTModel.handle({t:'model:cur?'})},600)}else if(d.t==='say')ship(String(d.text||''));else if(d.t==='redo')redo();else if(d.t==='len'){LEN=d.v?1:0;try{localStorage.setItem('rvs_len',LEN)}catch(x){}last='';tick()}else if(d.t==='min')setOpen(false)}
 addEventListener('message',onMsg);
 function dispose(){if(gone)return;gone=true;clearInterval(timer);clearTimeout(failT);eye.disconnect();removeEventListener('message',onMsg);removeEventListener('click',onTap,true);root.remove();css.remove();delete window.RVS}
 /* 站內換卡：新卡的啟動碼可能在舊載入器還在時就跑過了，補跑一次 */

@@ -51,6 +51,13 @@ try:
         ph=s()['ph'];seen.add(ph);bs=f.locator('#ops button:not(.ai)');c=bs.count();(bs.filter(has_text='睡到天亮').first if ph in('wild','camp') else bs.nth(i%c)).click();idle()
         if ph!='ev' and s()['ph']=='ev' and 'E' not in seen:seen.add('E');g.wait_for_timeout(1200);g.screenshot(path=f'/tmp/s_{nm}6.png');ok('事件有標題','眼前的事' in f.locator('#hint').inner_text())
       ok('一路往下開 第 %d 站 %s'%(s()['stop'],sorted(seen)),s()['stop']>=3);g.screenshot(path=f'/tmp/s_{nm}7.png')
+      if nm=='m':f.locator('#tabs button',has_text='人物').click()
+      f.locator('#len button',has_text='長').click();g.wait_for_timeout(900);ok('篇幅選長',f.locator('#len .on').inner_text().startswith('長'));g.wait_for_timeout(300);g.screenshot(path=f'/tmp/s_{nm}b.png')
+      if nm=='m':f.locator('#tabs button',has_text='劇情').click()
+      say('我看窗外。');ok('長的字數有送出',('不少於 800' in last() or '不少於 1100' in last()) and s()['ln']==1)
+      # 直接接到第 19 站，玩到結局與尾聲
+      g.evaluate("c=>{let u='[[RVS]]〔'+c+'〕〔測試〕〔無〕\\n【結果】測試\\n[[/RVS]]\\n\\n我看窗外。';add(1,u);put([1,u]);add(0,AI[0]);put([0,AI[0]])}",'4.7.16,j,1,1o,p,p,8,3,2s,2s,3,1,1,0,0,0,7,0,2,4,0,0,2,0,1,0,0,0,0,0,0,1,1,0,3k,1,0,0,0,k,1,0,0,0,0.21013.0-2e-0,1-1o-0,7-1e-0.0.0.0.0.3300000300.0.ayzfcm');g.wait_for_timeout(1500);hit('睡到天亮');ok('最後一段路',f.locator('#ops button',has_text='走近路').count()==1);hit('走近路');hit('睡到天亮');ok('到桃源','桃源' in f.locator('#hint').inner_text());g.wait_for_timeout(500);g.screenshot(path=f'/tmp/s_{nm}8.png')
+      hit('那條隧道');g.wait_for_timeout(1200);g.screenshot(path=f'/tmp/s_{nm}9.png');say('我問方茉要不要跟我一起走。');ok('她答應',s()['gn']==1);hit('一起開進去');ok('回家結局',s()['fin']==5 and '週五晚上' in f.locator('#hint').inner_text());say('我帶她去吃早餐。');ok('尾聲能繼續聊',s()['ph']=='end' and f.locator('#ops button').count()>0);g.wait_for_timeout(500);g.screenshot(path=f'/tmp/s_{nm}a.png')
       ok('沒有按到停止',not g.evaluate('window.STOPPED'));ok('沒有左右捲動',f.evaluate('document.documentElement.scrollWidth<=innerWidth'))
       g.evaluate("(()=>{history.replaceState(0,'','?roleId=r2')})()");g.wait_for_timeout(1500);ok('換卡會收掉',g.evaluate('!window.RVS&&!document.querySelector(".rvs-root")'));ok('沒有錯誤',not err);print(err[:3])
 finally:sv.kill()
