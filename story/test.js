@@ -37,6 +37,10 @@ s=mk(4,{});s.crew[0]=2;s.to=2;A.deepEqual(C.front(s),[2]);x=C.turn(s,'我去睡�
 s=at('ev',{ev:'E',bk:'camp',dst:0,stop:20,lg:1,crew:six,rel:six.map(()=>30),fv:six.map(()=>0),S:[2,0,0,0,0],to:0});x=C.turn(s,'請方茉先在外面等十天。');A.equal(x.s.ph,'ev');A(!C.opts(x.s).some(q=>q[1].includes('方茉')));x=C.turn(x.s,C.opts(x.s)[0][1]);x=C.turn(x.s,C.opts(x.s)[0][1]);A.equal(x.s.fin,1);A(/方茉.*在門外/.test(x.brief));
 A.equal(k(mk(4),'我坐到駕駛座旁邊，問高敏睡得慣嗎？'),'near');A.equal(k(mk(4),'我去睡了。'),'sleep');{const y=C.turn(mk(4,{ph:'route',rt:['0201','1310','2201']}),'今晚我睡駕駛座，床讓給妳們。');A.equal(y.s.fm,1);A.equal(y.s.ph,'route');A(/還沒到晚上/.test(y.brief))}
 {const y=C.turn(mk(4,{fm:1}),'好吧，我過去床上擠一下。');A.equal(y.s.fm,0);A.equal(y.kind,'back2')}
+A.equal(k(mk(2,{hot:1,lv:1}),'我慢慢吻她，停下來看她的反應。'),'love');A.equal(k(mk(2,{hot:1,lv:1}),'我們先停下來吧。'),'cool');A.equal(k(mk(2,{lv:1}),'我抱著她睡著了。'),'sleep');A.equal(k(mk(2),'我抱住她。'),'love');
+{const y=C.turn(mk(2),'我們改去桃源吧，今天先休息。');A.equal(y.s.dst,0);A(/早上攤開地圖/.test(y.brief)&&/早上選路/.test(y.chip))}
+A(/【這一段的重點】方茉、/.test(C.turn(mk(5),'我看窗外。').brief));A(!/這一段的重點/.test(C.turn(mk(2),'我看窗外。').brief));
+A.equal(C.check(C.fresh(),{t:'中午在廢棄的房子裡找到幾桶水，裝到車上。',chip:'油 −14　食物 −5　途中也找到水'}),'');A.equal(C.check(C.fresh(),{t:'中午找到幾桶水，裝到車上。',chip:'水 −3'}),'水');{let y=0;for(let i=1;i<60;i++)y+=/途中也找到/.test(C.turn(mk(5,{ph:'wild',ni:1,ds:2,r:i*7919}),'我鎖好車門，睡到天亮再繼續開。').chip);A(y>5)}
 // 篇幅
 A(/約 700 字，不少於 500/.test(C.turn(mk(1),'我看窗外。').brief));A(/約 1100 字，不少於 800/.test(C.turn(mk(1,{ln:1}),'我看窗外。').brief));A(/約 1500 字，不少於 1000/.test(x.brief));A(/約 1300 字/.test(C.turn(mk(1,{hot:1,lv:1}),'我慢慢吻她。').brief));A(/約 1000 字/.test(C.turn(at('stn',{mt:1,left:2,stop:3}),'我去找水。').brief))}
 A(/約 500 字，不少於 300/.test(C.turn(at('camp',{crew:[7],rel:[30],fv:[0]}),'嗯。').brief));

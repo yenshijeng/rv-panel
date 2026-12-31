@@ -35,7 +35,7 @@ function dec(c){const i=String(c).lastIndexOf('.'),t=c.slice(0,i);if(i<0||sum(t)
 /* 第一站試玩時的舊存檔碼：接得上，試玩結束的那一局會繼續往下開 */
 function old(a){if(a.length<28)return null;const n=x=>parseInt(x,36),s=fresh(),cr=a[19]=='0'?[]:a[19].split(':').map(x=>x.split('-'));Object.assign(s,{ph:PH[+a[1]],day:n(a[2]),stop:n(a[3]),dst:+a[4],f:n(a[5]),w:n(a[6]),e:n(a[7]),p:n(a[8]),m:n(a[9]),hp:n(a[10]),car:n(a[11]),am:n(a[12]),wp:+a[13],S:a[14].split('').map(Number),pl:+a[15],left:+a[16],who:+a[17]-1,seen:+a[18],end:+a[4]==2?FAR:20,crew:cr.map(x=>+x[0]),rel:cr.map(x=>n(x[1])),fv:cr.map(()=>0),r:n(a[20])>>>0,first:+a[21],rt:a[22].split('').map(x=>x+'201'),fd:+a[25],lk:n(a[26]),bad:+a[27],ni:1});s.crew.forEach(k=>s.met[k]=3);if(s.ph=='end'){G=s;s.ph='route';routes()}return s}
 /* ---------- 工具 ---------- */
-let G,chip,did,mood,stay;
+let G,chip,did,mood,stay,gain={};
 const rnd=()=>{G.r=(G.r+0x6D2B79F5)>>>0;let t=Math.imul(G.r^G.r>>>15,1|G.r);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=a=>a[Math.floor(rnd()*a.length)],D=x=>{if(x)did.push(x)};
 const cap=k=>k=='f'&&G.S[4]==1?140:CAP[k],hasW=i=>!!(G.wp>>i&1),P1=()=>CH[G.who],plc=()=>G.lg&&G.dst<2?DP[G.dst]:PLC[PK[G.pl]],flag=b=>!!(G.fl&b);
@@ -46,11 +46,11 @@ const seats=()=>G.S[0]==2?4:3,most=()=>seats()+2,tight=()=>G.crew.length>seats()
 function front(){const n=Math.max(0,G.crew.length-seats()-(G.fm?1:0)),h=ci('hunter'),want=G.crew.filter(k=>k==h&&!free_('hunter')).concat(G.crew.filter(k=>G.sq>>k&1),G.crew.slice().reverse());return[...new Set(want)].slice(0,n)}
 const mask=a=>a.reduce((m,k)=>m|1<<k,0);
 /* 睡過一晚的結果：睡前座的人好感少一點，下一晚換人；主角自己去睡，大家都記得 */
-function bunk(){const F=front(),h=ci('hunter');let x='';if(G.fm){if(tight()){G.crew.forEach(k=>rchip(k,addRel(k,2)));x='主角在前座睡了一晚，脖子有點僵，床上的人都睡得比平常好。'}}F.forEach(k=>{if(k==h||G.lv&&G.crew.indexOf(k)==ti())return;const r=relOf(k);if(r>20)rchip(k,addRel(k,-Math.min(2,r-20)))});if(F.length)x+=`${F.map(k=>CH[k].n).join('、')}昨晚睡在前座，${F.includes(h)&&F.length==1?'她說那裡比較安靜。':'下車伸了好久的懶腰，嘴上沒有抱怨太多。'}`;
+function bunk(){const F=front(),h=ci('hunter');let x='';if(G.fm){if(tight()){G.crew.forEach(k=>rchip(k,addRel(k,2)));x='主角在前座睡了一晚，脖子有點僵，床上的人都睡得比平常好。'}}F.forEach(k=>{if(k==h||G.lv&&G.crew.indexOf(k)==ti())return;const r=relOf(k);if(r>20)rchip(k,addRel(k,-Math.min(2,r-20)))});if(F.length)x+=`${F.map(k=>CH[k].n).join('、')}昨晚睡在前座，${F.includes(h)&&F.length==1?'她說那裡比較安靜。':['精神比平常差一點。','先去弄了杯熱的來喝。','說夢到自己在開車。','把座椅調回原位才下車。','被太陽第一個曬醒。','說前座的門會漏風。'][G.day%6]}這件事一句帶過就好。`;
  const rest=G.crew.filter(k=>!F.includes(k));G.sq=mask(rest.slice(0,Math.max(0,G.crew.length-seats())));return x}
 const ti=()=>Math.max(0,G.crew.indexOf(G.to)),T1=()=>CH[G.crew[ti()]],relOf=k=>G.rel[G.crew.indexOf(k)]||0,lovers=()=>flag(4)?G.crew.filter(k=>relOf(k)>=80).slice(0,2):[],ready=i=>G.rel[i]>=LV[CH[G.crew[i]].k].th;
 const night=s=>s.ph=='wild'||s.ph=='camp'||s.ph=='ev'&&(s.bk=='wild'||s.bk=='camp'),wild=s=>s.ph=='wild'||s.ph=='ev'&&s.bk=='wild';
-function add(k,v){const b=G[k];G[k]=Math.max(0,Math.min(cap(k),b+Math.round(v)));return G[k]-b}
+function add(k,v){const b=G[k];G[k]=Math.max(0,Math.min(cap(k),b+Math.round(v)));if(G[k]>b)gain[k]=1;return G[k]-b}
 const much=(k,d)=>d<=0?'沒有':d<(k=='f'?8:4)?'一點點':d<(k=='f'?18:8)?'夠用一陣子的':'不少';
 const lv=(k,a,b)=>G[k]<a?'快沒了':G[k]<b?'不多':'還夠';
 const list=(o)=>Object.keys(o).filter(k=>o[k]>0).map(k=>much(k,o[k])+NM[k]).join('、');
@@ -85,7 +85,7 @@ const KEEP=/^[AGRTFDCHOQUYEV]/,names=a=>a.map(k=>CH[k].n).join('、'),TUNO=['照
 const havenNeed=s=>[['水',has('botanist')||s.p>=6,'懂種植的人，或一些零件'],['糧食',has('botanist')||has('inn')||s.e>=20,'會張羅吃的人，或更多食物'],['醫療',has('doctor')||s.m>=5,'醫生，或更多藥'],['防守',has('soldier')||has('raider')||has('hunter')||s.S[2]==1,'能打的人，或車身鋼板']];
 const STORY={
  H:s=>{const T=[['被趕出來的人','路邊坐著一個穿乾淨外套的男人，手背上蓋著紅章。他說城裡有熱水、有電影，也有一扇只往裡開的門。'],['沒人收的信','郵筒旁散落一地的信，寄件地址都是桃源。信裡寫著收成很好、請快點來。最近的一封，是八個月前。'],['念里程數的人','收音機裡有人在念里程數，一站一站地念。念到第十站時，數字和你們的一樣。']][s.dst];return{t:T[0],x:T[1],o:[['停下來弄清楚','',null,'知道得越多，車裡越安靜。不過心裡有了底。',{rel:3,safe:1}],['留下一點東西，繼續開','',null,'你留下一點東西，也帶走一點東西。',{e:-2,f:16,rel:4}],['先顧自己的補給','',null,'你翻遍附近，把能用的都搬上車。',{w:12,e:9}]]}},
- O:s=>({t:'里程紀錄的主人',x:'一個男人在路邊修一台腳踏車。他先看你的車，再看你的鞋，手上的扳手停了下來。「你也是從隧道出來的？」他就是第三站那本里程紀錄的主人。他說隧道會換地方，他找了一年，有一次只差半天。',o:[['告訴他，你看過他的車','',null,'「她是這裡的人，她選擇留在某個地方。」他說，「我選擇繼續找。後來發現我們都沒有錯。」他把工具全送給你。',{p:7,rel:5}],['載他一段','',null,'他在副駕駛座睡得很熟，夢話裡有一個你也住過的城市。下車時，座位上留了一條乾淨的毯子和一袋食物。',{f:-4,e:14,rel:4}],['問他後不後悔','',null,'「看到燈的時候會。」他想了想，「不是城裡的燈，是別人家的燈。」他把水壺裝滿還給你。',{w:12,hp:4,rel:3}]]}),
+ O:s=>({t:'里程紀錄的主人',x:'一個男人在路邊修一台腳踏車。他先看你的車，再看你的鞋，手上的扳手停了下來。「你也是從隧道出來的？」他就是第三站那台同款露營車和那本里程紀錄的主人。他說隧道會換地方，他找了一年，有一次只差半天。',o:[['告訴他，你看過他的車','',null,'「她是這裡的人，她選擇留在某個地方。」他說，「我選擇繼續找。後來發現我們都沒有錯。」他把工具全送給你。',{p:7,rel:5}],['載他一段','',null,'他在副駕駛座睡得很熟，夢話裡有一個你也住過的城市。下車時，座位上留了一條乾淨的毯子和一袋食物。',{f:-4,e:14,rel:4}],['問他後不後悔','',null,'「看到燈的時候會。」他想了想，「不是城裡的燈，是別人家的燈。」他把水壺裝滿還給你。',{w:12,hp:4,rel:3}]]}),
  Q:s=>{const T=[['入口的規矩','一張城門公告被風吹到擋風玻璃上：每車四人，含駕駛，其餘的人登記候補。通緝名單印在背面。'],['空的村子','你們遇到從桃源離開的最後一戶。「不是地方不好，」婦人說，「是人不夠。要留下來，得有水、有糧、有人會醫病、有人守得住。」'],['油價','路邊的油開始用食物換，一天一個價錢。站務說，再往前走，會更貴。']][s.dst];return{t:T[0],x:T[1],o:[['跟車上的人談談','',null,s.crew.length?'每個人都說了一點真話。':'你跟自己談了談，結論是先吃飯。',{rel:6,hp:4}],['先把補給備好','',null,'能換的都換了。',{f:20,w:8,e:8}]]}},
  U:s=>({t:'隧道又出現了',x:'路邊有人在烤火，講昨晚看到的怪事。「山壁上多了一條隧道。我白天才走過那裡，明明沒有。」他把手靠近火，「裡面有光，還有很多車子的聲音。好多好多車。」沒有人相信他。只有你停下了手上的事。',o:[['問清楚位置，記在地圖上','',null,'你把位置寫在紀錄本最後一頁，然後合起來。還不用現在決定。到了終點之前，都可以去找它。',{tun:1}],['當作沒聽見','',null,'你把水喝完，說該上路了。可是整個晚上，你都記得那個位置。',{tun:2}]]}),
  Z:s=>{const k=['raider','soldier','smuggler'].find(burden),T={raider:'韓緋的舊部把路堵了。帶頭的人說，只要她下車。',soldier:'追秦嵐的人這次開了三台車。他們要她，也要那只箱子。',smuggler:'莎夏的債主親自來了，帶著帳本和七個人。'};return{raid:1,t:'追上來的人',x:k?T[k]:flag(1)?'那面沒有眼睛的狗旗又出現了。他們記得你的車牌。':'是第五站設卡的那群掠奪者。這次他們想要整台車。',o:[['一起打回去','fight',.5,'天亮時，路上只剩你們的車。',{f:30,p:4,rel:8},'你們逃了出來，每個人身上都有傷。',{hp:-18,car:-18}],['全速甩開','tire',.55,'車子發出從沒聽過的聲音，但它撐住了。',{f:-10,rel:3},'後輪中彈，你用輪框又開了三公里。',{car:-22,f:-10}],['用補給換一條路','',null,'他們拿走一半。沒有人受傷。',{f:-Math.round(s.f/2),w:-Math.round(s.w/2),e:-Math.round(s.e/2),raw:1}]]}},
@@ -237,19 +237,19 @@ function read(s,t){G=s;const o=opts(s).findIndex(x=>x[1]==t.trim()),r={o,res:'',
  case'exit':r.a=/後車廂|後車箱|行李|帶了什麼/.test(t)?'trunk':/隧道|回頭|回去|往回/.test(t)?'back':/下車|四周|看看|公車|公告/.test(t)?'look':'free';break;
  case'trunk':{const i=[/槍/,/斧/,/弩|弓/].findIndex(x=>x.test(t));r.a=i>=0?'pick':'free';r.i=i;break}
  case'radio':{const i=[/城市|城裡/,/桃源|郊區/,/哪裡都不|一直(開|往前)|隨便開|到處/].findIndex(x=>x.test(t));r.a=i>=0?'dest':'free';r.i=i;break}
- case'end':{const cr=s.crew.length;r.a=cr&&FORCE.test(t)?'force':s.hot&&cr?/停下|不要了|穿上|起身|到此為止|去找|睡著|睡了|睡吧|晚安|天亮/.test(t)?'cool':'love':cr&&KISS.test(t)?'love':s.fin!=5&&!/嗎|[？?]/.test(t)&&/開回路上|再(次)?上路|繼續往前開|重新上路/.test(bare)?'on':cr&&/聊|陪|去找/.test(bare)?'chat':'free';break}
+ case'end':{const cr=s.crew.length;r.a=cr&&FORCE.test(t)?'force':s.hot&&cr?/停下(?!來?.{0,2}(看|問|等|聽))|不要了|穿上|起身|到此為止|去找|睡著|睡了|睡吧|晚安|天亮/.test(t)?'cool':'love':cr&&KISS.test(t)?'love':s.fin!=5&&!/嗎|[？?]/.test(t)&&/開回路上|再(次)?上路|繼續往前開|重新上路/.test(bare)?'on':cr&&/聊|陪|去找/.test(bare)?'chat':'free';break}
  case'route':if(last(s)){r.a=/嗎|[？?]/.test(t)?'free':/遠路/.test(t)?'go':!say&&/近路|出發|上路|開車|往前開|繼續開|南門|桃源|城市/.test(t)?'go':'free';r.i=/遠路/.test(t)?1:0;break}{const i=s.rt.findIndex(j=>{const n=PLC[PK[+j[0]]][0];return t.includes(n)||t.includes(n.slice(-3))});r.a=/嗎|[？?]/.test(t)?'free':i>=0?'go':!say&&/出發|上路|開車|往前開|繼續開/.test(t)?'go':'free';r.i=Math.max(0,i);break}
  case'stn':r.a=(SEEK.test(bare)||r.claim.includes('got'))&&(r.res||r.claim.includes('got')||/搜刮|補給|東西|翻/.test(t))?'seek':/出發|上路|離開|開走|過夜|睡|到此為止|不找了|休息/.test(bare)?'late':FORCE.test(bare)&&s.crew.length?'force':'free';break;
  case'meet':{const sw=/下車/.test(t)&&s.crew.find(k=>t.includes(CH[k].n));if(sw!=null&&sw!==false&&!/嗎|[？?]/.test(t)){r.a='swap';r.to=sw;break}if(/先聽她/.test(t)||say&&!/上車吧|跟我走/.test(t))break;
   r.a=FORCE.test(t)?'force':/不帶|不載|開走|離開(?!這)|自己走/.test(t)&&!/一起/.test(t)?'leave':/各走各|幫(她|妳|忙|助)?.{0,6}(一把|各走)/.test(t)?'help':!r.claim.includes('her')&&/上車|帶(她|妳|你)走|一起走|跟我走|載(她|妳|你)|擠(一下|一擠|得下|上來|進來)/.test(t)&&!/嗎|？|\?|擠不下/.test(t)?'join':KISS.test(t)?'love':SEEK.test(t)&&r.res||r.claim.includes('got')?'dark':'free';break}
- case'wild':case'camp':{const cr=s.crew.length,zz=/睡(?!她|袋|衣|得|不|床|前座)|天亮|休息|出發|上路|繼續開/.test(bare)&&!/嗎|呢|[？?]/.test(bare);if(s.hot&&cr){r.a=FORCE.test(t)?'force':/睡著|睡了|睡吧|睡覺|晚安|天亮|睡到/.test(t)?'sleep':/停下|不要了|穿上|起身|到此為止|去找|離開床/.test(bare)?'cool':'love';break}
-  r.a=cr&&FORCE.test(t)?'force':cr&&KISS.test(t)?'love':o>=0&&zz||zz&&!/她|妳|陪/.test(bare)?'sleep':cr&&TELLR.test(t)?'tell':cr&&/靠近|坐到|牽|依偎|肩/.test(t)?'near':SEEK.test(bare)&&r.res||r.claim.includes('got')?'dark':cr&&/聊|說|問|陪|「|找/.test(t)?'chat':'free';break}
+ case'wild':case'camp':{const cr=s.crew.length,zz=/睡(?!她|袋|衣|得|不|床|前座)|天亮|休息|出發|上路|繼續開/.test(bare)&&!/嗎|呢|[？?]/.test(bare);if(s.hot&&cr){r.a=FORCE.test(t)?'force':/睡著|睡了|睡吧|睡覺|晚安|天亮|睡到/.test(t)?'sleep':/停下(?!來?.{0,2}(看|問|等|聽))|不要了|穿上|起身|到此為止|去找|離開床/.test(bare)?'cool':'love';break}
+  r.a=cr&&FORCE.test(t)?'force':cr&&(s.lv||s.crew.some((_,i)=>ready(i)))&&/我.{0,8}睡著了|一起睡著了/.test(bare)?'sleep':cr&&KISS.test(t)?'love':o>=0&&zz||zz&&!/她|妳|陪/.test(bare)?'sleep':cr&&TELLR.test(t)?'tell':cr&&/靠近|坐到|牽|依偎|肩/.test(t)?'near':SEEK.test(bare)&&r.res||r.claim.includes('got')?'dark':cr&&/聊|說|問|陪|「|找/.test(t)?'chat':'free';break}
  }return r}
 /* 打字時給玩家看的一行 */
 function preview(s,t){if(!t.trim()||s.ph=='over')return'';const g=JSON.parse(JSON.stringify(s)),r=read(g,t);G=g;if(r.to>=0)G.to=r.to;const c=s.who>=0?CH[s.who].n:'她',n=T1()?T1().n:'她';const A={ins:()=>r.ins.on?'已經裝了':r.ins.ok?`裝上${r.ins.n}，零件 −${r.ins.cost}`:'現在裝不了',fix:()=>s.car>=100?'車況很好，不用修':s.p>=2?'修車，零件 −2':'零件不夠修車',give:()=>'把'+NM[r.res]+'分給'+(s.ph=='meet'?c:n),heal:()=>s.m?'用藥，藥 −1':'沒有藥了',trunk:()=>'打開後車廂',back:()=>'走回隧道',look:()=>'看看四周',pick:()=>'帶上'+WPN[r.i],dest:()=>'往'+DST[r.i],on:()=>'把車開回路上，一直開下去',go:()=>`開車出發，往${last(s)?DP[s.dst][0]:PLC[PK[+s.rt[r.i][0]]][0]}，要 ${s.rt[r.i][1]} 天`,seek:()=>`去找${NM[r.res||'e']}，找到多少看運氣（今天還能找 ${s.left} 次）`,late:()=>'結束今天的搜索',back2:()=>'你回床上擠著睡',mefront:()=>'今晚你睡前座'+(tight()?'，體力恢復少一點，她們會記得':''),bunk:()=>r.bed?`今晚讓${CH[r.to].n}睡床`:`今晚讓${CH[r.to].n}睡前座`,join:()=>s.crew.length>=most()?'車上真的坐不下了，要先請一位下車':s.lk<=0?`${c}現在不放心你，不會上車`:s.crew.length>=seats()?`擠一下，讓${c}上車，前座輪流睡`:`讓${c}上車`,swap:()=>`請${CH[r.to].n}下車，讓${c}上車`,help:()=>`幫${c}一把，不同行`,leave:()=>'不帶她，離開',force:()=>'她不會照做',dark:()=>'現在不是找東西的時候',love:()=>s.hot==2||TRI.test(t)&&lovers().length>1?'和'+names(lovers())+'親密':s.crew.length?ready(ti())?'親密':n+'還沒有準備好':'她還沒有準備好',near:()=>'靠近'+n,chat:()=>'和'+n+'聊天',sleep:()=>s.ph=='wild'?'睡到天亮，繼續開':'睡到天亮',cool:()=>'停下來休息',tell:()=>G.rel[ti()]>=45?`告訴${n}你從哪裡來`:n+'大概會當成玩笑',kick:()=>`請${CH[r.to].n}下車`,turn:()=>r.i==2?'不去了，一直開下去':'改往'+DST[r.i]+(s.dst==2?`，終點在第 ${Math.max(20,s.stop+5)} 站`:'，要多走兩站'),trade:()=>`用${NM[r.sw[0]]}換${NM[r.sw[1]]}`,opt:()=>{const o=evt(s).o[r.i];return o.t+(o.p==null||o.tag=='gun'?'':`（成功率 ${Math.round(o.pr*100)}%）`)},own:()=>r.way=='leave'?s.ev=='B'?'掉頭繞路，多花 1 天':'不插手，離開':`用自己的辦法處理（成功率 ${Math.round((r.gun?.95:Math.min(.9,.5+(MOD[r.way]?MOD[r.way]():0)))*100)}%）`};
  return(r.claim.includes('her')?'她的反應由她自己決定。':'')+(r.claim.includes('power')?'這裡沒有這種能力。':r.claim.includes('skip')?'時間不能直接跳過。':r.claim.includes('got')&&r.a!='seek'?'說了不算數，要真的去找才會有。':'')+(A[r.a]?'會當成：'+A[r.a]():r.claim?'':s.ph=='ev'?'先說說話或看看情況，事情還沒解決':'自由行動，不影響物資')}
 /* ---------- 一回合 ---------- */
-function turn(s0,raw,lastAI){G=JSON.parse(JSON.stringify(s0));chip=[];did=[];mood='';stay='';const t=raw.trim(),r=read(G,t),no=[],ph0=G.ph;if(r.to>=0&&G.crew.includes(r.to))G.to=r.to;if(G.crew.length&&!G.crew.includes(G.to))G.to=G.crew[0];const c=P1(),me=()=>T1();
+function turn(s0,raw,lastAI){G=JSON.parse(JSON.stringify(s0));gain={};chip=[];did=[];mood='';stay='';const t=raw.trim(),r=read(G,t),no=[],ph0=G.ph;if(r.to>=0&&G.crew.includes(r.to))G.to=r.to;if(G.crew.length&&!G.crew.includes(G.to))G.to=G.crew[0];const c=P1(),me=()=>T1();
  switch(r.a){
  case'opt':resolve(r.i);break;
  case'own':if(!improvise(r.way,r.gun))D('這一句沒有改變局面，事情還沒有解決。');break;
@@ -297,15 +297,18 @@ function turn(s0,raw,lastAI){G=JSON.parse(JSON.stringify(s0));chip=[];did=[];moo
  if(r.claim.includes('her'))no.push('她要不要答應、要不要靠近，由她自己決定，玩家不能替她說。她還在原來的位置，態度沒有變。');
  if(r.claim.includes('power'))no.push('這個世界沒有系統、超能力，也沒有憑空出現的東西。演成什麼都沒有發生。');
  G.bad=no.length?1:0;
+ if(r.a!='turn'&&ph0!='route'&&canInstall(s0)&&!s0.fin&&s0.wp&&/改(去|往|道|成).{0,8}(城市|桃源|一直開)|不去(城市|桃源)了/.test(t)&&!/嗎|[？?]/.test(t)){D('要不要改道，今天先說說而已，等早上攤開地圖選路時才真的改。原本的目的地沒有變。');chip.push('早上選路時才能改道')}
  if(ph0=='trunk'&&r.a=='free')no.push('袋子還沒打開。');
  if(G.crew.length&&!G.crew.includes(G.to))G.to=G.crew[0];if(!G.crew.length)G.to=-1;
  const slip=check(s0,lastAI);for(const k of['hp','car','m','p','am','e','w','f']){if(k=='am'&&r.a=='pick')continue;const d=G[k]-s0[k];if(d)chip.unshift(`${NM[k]} ${d>0?'+':'−'}${Math.abs(d)}`)}
+ /* 找到的和當天用掉的抵消時，淨增減看不出來；寫明有找到，下一回合才不會誤判 AI 多給 */
+ {const x=['f','w','e','p','m'].filter(k=>gain[k]&&G[k]<=s0[k]);if(x.length)chip.push('途中也找到'+x.map(k=>NM[k]).join('、'))}
  return{s:G,code:enc(G),chip:chip.join('　')||'物資沒有變化',brief:brief(did.join(''),no,slip,mood,stay,size(ph0,r.a,s0,t)),kind:r.a,claim:r.claim,slip}}
 /* 這一回合寫多長：0 平常　1 遇事、初見、專屬劇情　2 親密　3 結局　4 玩家只回一兩個字，不硬撐長度。第二組是「長」 */
 const LEN=[['500～700','700～1000','900～1300','1000～1500','300～500'],['800～1100','1100～1500','1400～1900','1500～2100','500～700']];
 const size=(p,a,b,t)=>G.fin&&!b.fin||G.ph=='over'&&p!='over'?3:G.hot&&a=='love'?2:G.ph=='ev'||p=='ev'||G.ph=='meet'&&p!='meet'||['join','swap','tell','trunk','pick','look'].includes(a)?1:a=='free'&&t.replace(/[^\u4e00-\u9fffA-Za-z]/g,'').length<4?4:0;
 /* 上一則 AI 有沒有多給東西。只抓「拿到＋物資」的句子，和上一回合的結果比 */
-function check(s,ai){if(!ai||!ai.t||ai.chip==null)return'';const gave=k=>new RegExp(NM[k]+' [+−]').test(ai.chip+' '+(ai.got||'')),bad=[];
+function check(s,ai){if(!ai||!ai.t||ai.chip==null)return'';const gave=k=>new RegExp(NM[k]+' \\+|途中也找到[^　]*'+NM[k]).test(ai.chip+' '+(ai.got||'')),bad=[];
  ai.t.split(/[。！？\n]/).forEach(x=>{if(/沒有|空的|像|以為|不(是|能|夠)|如果|要是|「|只剩|找不到|她|他|行李|袋|帶來/.test(x)||CH.some(c=>x.includes(c.n)))return;RES.forEach(([k,re])=>{if(re.test(x)&&/(找到|撿到|搬(上|回|進)|裝滿|加滿|灌進|塞進(後車廂|車)|收進)/.test(x)&&!gave(k)&&!bad.includes(NM[k]))bad.push(NM[k])})});return bad.join('、')}
 /* ---------- AI 回覆後：審核它提議的變化。每次都從同一份狀態重算，重說、回溯不會重複入帳 ---------- */
 const KEY={油:'f',水:'w',食物:'e',食:'e',零件:'p',藥:'m',f:'f',w:'w',e:'e',p:'p',m:'m'},FIND={f:5,w:2,e:2,p:2,m:1},LOSE={f:5,w:3,e:3,p:3,m:1};
@@ -330,19 +333,21 @@ const line=s=>s.fin?`尾聲｜${at(s)}`:`第 ${s.day} 天｜${when(s)}｜${at(s)
 const person=i=>CH[i],evInfo=s=>s.ph=='ev'?evt(JSON.parse(JSON.stringify(s))):null;
 /* 專屬劇情發生過什麼：給 AI 記住的一句話 */
 function past(s,k){const a=s.arc[k]||'',o=[];for(let j=0;j+4<=a.length;j+=4){const q=ARC[CH[k].k].a[a[j]-1].o[+a[j+1]];if(q)o.push(+a[j+2]?q[8]:q[9]||q[8])}return o.filter(Boolean).join('')}
+/* 車上人多時，每回合輪一兩位當重點，免得 AI 每段都把所有人點名一遍 */
+function spot(s){const c=s.crew;if(c.length<3)return'';const a=[];if(s.ph=='ev')[s.ea,s.eb].forEach(k=>{if(c.includes(k))a.push(k)});if(s.hot)return'';if(!a.length&&c.includes(s.to))a.push(s.to);const rest=c.filter(k=>!a.includes(k));while(a.length<2&&rest.length)a.push(rest.splice(((s.r>>>4)+s.day)%rest.length,1)[0]);return`【這一段的重點】${names(a)}。說話和動作以她們為主，其他人最多用一句話合起來帶過，或根本不提，不要輪流點名。`}
 /* 睡的位置：床滿了才需要講 */
 function beds(s){const F=front(),n=s.crew.length;if(n<seats()||s.fin)return'';return`【睡的位置】${tight()||s.fm?`床上：${names(s.crew.filter(k=>!F.includes(k)))||'空著'}${s.fm?'':'、主角'}。前座：${(s.fm?['主角']:[]).concat(F.map(k=>CH[k].n)).join('、')||'沒有人睡'}。`:'床剛好睡滿，前座還空著。'}${n<most()?`車上再擠還能多載 ${most()-n} 個人，要輪流睡前座。`:'車上連前座都滿了，再也載不下人。'}只有提到睡覺或載人時才用得到。`}
 function brief(res,no,slip,mood,stay,z){const s=G,who=k=>{const c=CH[k];return`${c.n}，女，${c.a} 歲，${c.j}。外型：${c.look}。個性：${c.ch}`},cr=s.crew.map((k,i)=>`${who(k)}和主角的關係：${bond(s.rel[i])}${s.fi>>k&1?'，已經有過親密關係':''}。${s.tl>>k&1?'她知道主角來自另一個世界。':''}${past(s,k)?'發生過：'+past(s,k):''}`),c=P1(),o=[];
  o.push(`【現在】第 ${s.day} 天，${when(s)}，${at(s)}，${sky(s)}。${s.fin?'':`油${lv('f',15,35)}，水${lv('w',4*(s.crew.length+1),8*(s.crew.length+1))}，食物${lv('e',4*(s.crew.length+1),8*(s.crew.length+1))}`}${s.car<50?'，車子有破損':''}${s.hp<40?'，主角受傷了':''}${s.fin?'':'。'}車上裝著：${PRT.filter(x=>s.S[SL.indexOf(x[0])]==x[1]).map(x=>x[2]).join('、')||'還沒有改裝'}。車內牆上：${WPN.filter((_,i)=>s.wp>>i&1).join('、')||'空的'}。`);
  if(s.ph=='meet'&&c)o.push(`【眼前的人】${who(s.who)}${s.met[s.who]==1?'之前見過一次，沒有同行。':'和主角剛認識。'}`);
- if(s.fin)o.push(`【要去的地方】這一局已經有了結局「${FIN[s.fin]}」，現在是之後的日子。${s.fin==5?'主角回到原本的世界，這裡沒有末日，街上有燈、有車、有人。':''}`);else if(s.wp)o.push(`【要去的地方】${s.ph=='radio'?'還沒決定':DST[s.dst]}。${s.dst==2?'沒有終點':s.lg&&s.ph!='wild'?'已經到門口了':s.end-s.stop<3?'快要到了':s.end-s.stop<9?'已經走了一大半':'路還很長'}，目前在${at(s)}。`);
+ if(s.fin)o.push(`【要去的地方】這一局已經有了結局「${FIN[s.fin]}」，現在是之後的日子。${s.fin==5?'主角回到原本的世界，這裡沒有末日，街上有燈、有車、有人。':s.fin<3?'大家都已經進城住下，在門外等過的人也進來了。城裡有電、有熱水、有一間還在放老片的電影院，規矩也多。':''}`);else if(s.wp)o.push(`【要去的地方】${s.ph=='radio'?'還沒決定':DST[s.dst]}。${s.dst==2?'沒有終點':s.lg&&s.ph!='wild'?'已經到門口了':s.end-s.stop<3?'快要到了':s.end-s.stop<9?'已經走了一大半':'路還很長'}，目前在${at(s)}。`);
  o.push('【同車】'+(cr.join('\n')||'只有主角一個人。'));
- {const b=beds(s);if(b)o.push(b)}
+ {const b=beds(s),p=s.ph=='meet'?'':spot(s);if(b)o.push(b);if(p)o.push(p)}
  if(s.nt.length)o.push('【記事】'+s.nt.join('；')+'。需要時自然帶到，不必每次提。');
  o.push('【結果】'+res);
  if(no.length)o.push('【不算數】'+no.join(''));
  if(slip)o.push(`【更正】上一段寫到拿到${slip}，其實沒有。開頭用半句話自然收回（例如是空的、不能用），不要解釋。`);
- o.push(`【寫法】玩家的話是他「想做」的事，做成什麼樣只看【結果】。不寫數量，不多給也不少給，${s.fin?'時段照玩家說的走，不寫剩下多少物資':'不跳時間'}。${s.crew.length?'':'【結果】裡的「你們」只有主角一個人。'}【結果】提到的路人可以出場說話，除此之外不加新的人。${z==4&&s.crew.length?'主角話很少，由同車的一個人主動開口或做一件事，把場面往前帶。':''}${night(s)?'主角沒有說要睡，就不要寫他睡著。':''}${mood}${stay||'停在主角可以回應的地方。'}`);
+ o.push(`【寫法】玩家的話是他「想做」的事，已經說過了，不要再寫一次，也不要用【你】寫主角的台詞。做成什麼樣只看【結果】。不寫數量，不多給也不少給，${s.fin?'時段照玩家說的走，不寫剩下多少物資':'不跳時間'}。${s.crew.length?'':'【結果】裡的「你們」只有主角一個人。'}【結果】提到的路人可以出場說話，除此之外不加新的人。${z==4&&s.crew.length?'主角話很少，由同車的一個人主動開口或做一件事，把場面往前帶。':''}${night(s)?'主角沒有說要睡，就不要寫他睡著。':''}${mood}${stay||'停在主角可以回應的地方。'}`);
  o.push(`【篇幅】這一則正文約 ${LEN[s.ln?1:0][z||0].split('～')[1]} 字，不少於 ${LEN[s.ln?1:0][z||0].split('～')[0]} 字，寫夠了再收尾。多的字用在動作、對話、同車的人彼此的反應、聲音氣味和車內外的細節；不替主角說話或決定，不提前演下一件事，不用感想、總結或重複的句子湊字數。`);
  o.push(`【時空列】${line(s)}（第一行照抄）`);o.push('【回報】正文之後附 rvs 區塊，沒有變化就寫 {"events":[]}。【結果】已經寫的不要再回報。');return o.join('\n')}
 if(typeof module!='undefined')module.exports={audit,view,line,bond,person,evInfo,FIN,setData,fresh,enc,dec,opts,parts,read,preview,turn,check,seats:s=>{G=s;return seats()},most:s=>{G=s;return most()},front:s=>{G=s;return front()},ready:(s,i)=>{G=s;return ready(i)},CAPOF:(s,k)=>{G=s;return cap(k)},NM,PK,PLC,WPN,SL,DST};
